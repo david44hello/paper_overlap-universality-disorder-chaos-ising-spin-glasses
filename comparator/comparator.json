@@ -1,0 +1,26 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "SpinGlassUniv",
+  "definition_names": [],
+  "theorem_names": [
+    "SpinGlassUniv.lemma_2_4",
+    "SpinGlassUniv.lemma_2_5",
+    "SpinGlassUniv.lemma_2_6_finite_mixtures",
+    "SpinGlassUniv.eq_1",
+    "SpinGlassUniv.prop_2_7_finite_mixtures",
+    "SpinGlassUniv.prop_2_7_limit_finite_mixtures",
+    "SpinGlassUniv.cor_2_8_finite_mixtures",
+    "SpinGlassUniv.prop_2_11_finite_mixtures",
+    "SpinGlassUniv.prop_2_11_i",
+    "SpinGlassUniv.thm_7_1_row_reversal",
+    "SpinGlassUniv.thm_7_1_single_term_even",
+    "SpinGlassUniv.thm_7_1_restore_increases",
+    "SpinGlassUniv.thm_7_1_one_coordinate_change"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

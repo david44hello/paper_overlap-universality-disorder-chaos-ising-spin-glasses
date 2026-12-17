@@ -1,0 +1,2039 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{enumitem}
+\setlist{leftmargin=*,itemsep=3pt}
+\setlist[enumerate,1]{leftmargin=2.5em}
+\setlength{\emergencystretch}{2em}
+\allowdisplaybreaks[2]
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={Ising Spin-Glass Overlaps Are Universal, and Disorder Chaos Strikes at One Bond per Spin},
+  pdfauthor={Dave Goel}
+}
+\pdfstringdefDisableCommands{\def\cite#1{[#1]}}
+\makeatletter
+\renewcommand\paragraph{\@startsection{paragraph}{4}{\z@}{.5\baselineskip plus .2\baselineskip}{-.5em}{\normalfont\itshape}}
+\makeatother
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Overlap universality and disorder chaos]{Ising Spin-Glass Overlaps Are Universal, and Disorder Chaos Strikes at One Bond per Spin}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82B44; Secondary 60K35, 82D30, 60G57}
+\keywords{spin glasses, Sherrington--Kirkpatrick model, disorder chaos, universality, Ruelle probability cascades, Ghirlanda--Guerra identities, Parisi formula}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+We prove that the entire equilibrium overlap array of every mixed even
+Ising spin glass with interaction coefficients satisfying
+$\sum_p 2^p b_p^2<\infty$ has the Gaussian Parisi limit for independent,
+identically distributed couplings of mean zero and variance one.
+This includes the pure Sherrington--Kirkpatrick model and its
+zero-field temperature chaos. For that model at fixed inverse
+temperature $\beta>1$ we determine the sharp scale of disorder chaos.
+Refreshing each bond at rate one changes the overlap law on time
+scale $1/N$. The crossover is a Brownian reweighting of a Ruelle
+probability cascade. Above this scale the cross-overlap vanishes.
+After taking the thermodynamic limit, the absolute cross-overlap at
+rescaled time $u$ has order $u^{-1/4}$. We identify its universal
+rescaled law and its exact quartic tail. We also obtain the positive
+moment spectrum of shared cluster probabilities, transport and
+sampling lower bounds, and a transfer of the low-temperature
+$N^{1/6}$ free-energy fluctuations under a finite $11/3$ moment.
+Elementary steps of the proofs are verified in Lean.\footnotemark
+\end{abstract}
+\footnotetext{The main limit theorems rest on the cited limit theory of mixed even spin glasses and of Ruelle probability cascades, which is not formalized. Finite-size steps of the comparison argument are proved in Lean 4 from Lean's three standard axioms and, for Corollary 2.8, the Gaussian Parisi formula: Lemmas 2.4 and 2.5; for finite mixtures and fixed environments, Equation (1), the main inequality of Lemma 2.6, Proposition 2.7 with its limit assertion, the main estimate of Proposition 2.11 and, for one common law, its part (i), and Corollary 2.8; and four steps of the proof of Theorem 7.1. They are checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_overlap-universality-disorder-chaos-ising-spin-glasses/tree/v1/lean}}
+
+\section{Introduction}
+Choose two independent equilibrium configurations of $N$ Ising spins
+in the same random environment. Their overlap is
+$R(\sigma,\tau)=N^{-1}\sum_{i=1}^N\sigma_i\tau_i$.
+How much of its distribution depends on the law of the couplings?
+How many interactions must change before the two systems lose
+their common equilibrium structure?
+
+\paragraph{Equilibrium.}
+Theorem~\ref{thm:T-main} answers the first question for all mixed
+even models satisfying $\sum_p 2^p b_p^2<\infty$ with a fixed deterministic field, including pure two-spin
+interactions. Independent copies of any centered variable of variance
+one suffice. We also allow arrays satisfying an averaged Lindeberg
+condition. To interpret the result, let $\mu$ denote the Parisi
+minimizer and $Q=\max\operatorname{supp}\mu$. At zero field the
+limiting absolute overlaps have the Ruelle probability cascade law
+with marginal $\mu$. To obtain the signed overlaps multiply each
+entry $ij$ by $\varepsilon_i\varepsilon_j$ for independent fair
+signs, independent of the cascade. At nonzero field the overlaps have
+the nonnegative cascade law. In either case the nonnegative array
+$U$ is ultrametric, $U_{12}\ge\min(U_{13},U_{23})$ almost surely.
+For $n\ge2$ the conditional law of $U_{1,n+1}$ given the signed overlaps among the first $n$
+replicas is
+\[
+                 \frac1n\mu+\frac1n\sum_{j=2}^n\delta_{U_{1j}} .
+\]
+Throughout, the full Ghirlanda--Guerra identities refer to this
+formula for every bounded Borel function of $U_{1,n+1}$. At zero
+field $U_{ij}=|R_{ij}|$. Thus an insertion is even in the new signed
+overlap, while the test of old signed overlaps is unrestricted.
+An odd insertion would in general be false by spin-flip symmetry.
+These statements concern the original Gibbs measure with its
+given interaction orders.
+
+The Gaussian input is the identification by Aronow and Lopatto
+\cite{AL}. Earlier comparison results of Auffinger and Chen
+\cite[Theorems~4--8]{AC} involve restrictions on the orders or
+moment matching for the full comparison. Yu-Ting Chen
+\cite[Theorems~2.1 and 3.1]{Chen} proved the identities for the
+active powers under two moments and obtained universality for
+generic models. For pure SK only the square is an active power.
+At criticality Pei \cite{Pei} gives a quantitative transfer for
+bounded symmetric couplings. Our argument uses comparisons at two
+different scales. For normalized pressures we can replace all
+interactions. For a bounded test of replicas it suffices to replace
+the interactions incident to a uniformly selected site. This
+preserves the limiting cavity identities without exponential
+moment assumptions on the couplings.
+
+\paragraph{Changing the bonds.}
+In zero-field SK we normalize the covariance by
+$\xi(r)=\beta^2 r^2/2$. An independent refresh clock rings at rate
+one on each bond. We also treat the Gaussian Ornstein--Uhlenbeck
+evolution. Chatterjee \cite[Theorems~1.3--1.4]{Cha} proved chaos for
+both perturbations. The variance estimate in
+\cite[Corollary~1.5]{Law} yields a sufficient scale
+$sN^{2/3}\to\infty$ at fixed $\beta>1$. The replica calculation
+of Aspelmeier \cite[(67)]{Asp} points to an onset at noise
+amplitude of order $N^{-1/2}$, corresponding to time of order $1/N$.
+
+We find the following regimes for the expected squared overlap of
+independent Gibbs samples given the two disorders, one at time zero
+and one at time $s_N$. The same thresholds apply to a uniformly
+selected fraction of distinct bonds refreshed in a single step.
+\begin{center}
+\begin{tabular}{ll}
+\hline
+Time regime & Limiting mean square overlap\\
+\hline
+$Ns_N\to0$ & $\int q^2\,d\mu(q)$\\
+$Ns_N\to u\in(0,\infty)$ & $A(u)$, strictly between the two extremes\\
+$Ns_N\to\infty$ & $0$\\
+\hline
+\end{tabular}
+\end{center}
+Theorem~\ref{thm:refresh} gives the joint overlap array at any finite
+list of rescaled times under the same two-moment hypothesis. The
+distribution of the random conditional overlap law also converges.
+Theorem~\ref{thm:threshold} identifies the threshold by spectral
+monotonicity. Corollary~\ref{cor:sampling} gives a quantitative
+obstruction to sampling, even in total variation, for algorithms
+stable on a scale above the threshold.
+
+\paragraph{Inside the limiting cascade.}
+Theorem~\ref{thm:rpc-rates} gives different exponential rates for
+the typical and averaged probabilities of sharing a cluster at a
+fixed overlap cut. Theorem~\ref{thm:bottom} identifies a random
+scale at the bottom of the tree. Writing $c=\lim_{r\downarrow0}\mu([0,r])/r$, the absolute cross-overlap multiplied by
+$\sqrt{\beta c}\,u^{1/4}$ converges in law and in all positive moments
+to a variable $D$ with $\log\Pr(D\ge x)\sim-x^4/16$. The conditional
+law converges in distribution to a random point mass. In particular
+$A(u)$ decays as a positive constant times $u^{-1/2}$. These
+asymptotics take $N\to\infty$ first. They give no uniform error
+estimate at a growing rescaled time in a finite system.
+
+\paragraph{Why a cubic cost can coexist with a quartic tail.}
+In \cite[(2), (5)--(11), (47), (67)]{Asp} the noise amplitude
+$\varepsilon$ corresponds to $s=\tfrac12\log(1+\varepsilon^2)$.
+The replica approximation uses the disorder average of a constrained
+free energy and predicts a cost proportional to $N\varepsilon^2 q^3$
+in one regime. In our cascade, first fixing a cut $q$, letting $u$
+grow, and only then taking $q$ small gives
+\[
+ \tfrac12 I_1(q)\sim c\beta^2 q^3/6,\qquad
+ \tfrac14 I_2(q)\sim c^2\beta^2 q^4/16 .
+\]
+The cubic power appears in the mean negative log probability per
+unit time. The quartic power appears in the negative log of the mean
+probability per unit time. Exponentiating an averaged log cost
+can miss the latter behavior. Neither fixed-cut asymptotic by itself
+justifies substituting a moving cut. Our proof at moving cuts
+integrates out the smaller branches to control the randomness
+of the shared masses. We make no assertion of equality with the
+coefficients in the finite-size replica approximation.
+
+\paragraph{Free energy.}
+Theorem~\ref{thm:fluctuation} transfers the Gaussian low-temperature
+law and variance coefficient of \cite{Law} to asymmetric distributions.
+Cheng, Liu, Shao and Xu \cite[Proposition~3.2]{CLSX} give a smooth
+comparison with three matching moments and an averaged fourth-moment
+bound. Our comparison is proved separately. We use a whole-row spin flip to cancel the single-coordinate
+cubic terms. The $11/3$ moment assumption here is sufficient. We do
+not claim optimality.
+
+\section{From Gaussian to general disorder}\label{sec:transfer}
+
+Throughout, $\xi(q)=\sum_{p\in 2\mathbb N} b_p^2q^p$ with $b_p\ge 0$, $\xi\not\equiv 0$ and
+$\sum_p 2^p b_p^2<\infty$ as in \cite[(1.1)]{AL}. Write $\kappa=\xi'$, so $\kappa(1)=\sum_p p\,b_p^2<\infty$, and
+$\sum_p b_p^3\le (\max_p b_p)\,\xi(1)<\infty$, $\sum_p p\,b_p^3\le(\max_p b_p)\,\kappa(1)<\infty$.
+For $I=(i_1,\dots,i_p)\in[N]^p$ write $\sigma_I=\sigma_{i_1}\cdots\sigma_{i_p}$. A \emph{coupling} is a pair
+$k=(p,I)$ with $p\in2\mathbb N$ and $I\in[N]^p$. Its \emph{coefficient} is
+\[
+ a_k=a_{p,N}=b_pN^{-(p-1)/2}.
+\]
+We write $\mathcal K_N$ for the set of couplings. Note that
+\begin{equation}\label{eq:T-sumsq}
+ \frac1N\sum_{k\in\mathcal K_N}a_k^2=\sum_p b_p^2=\xi(1),\qquad
+ \frac1N\sum_{k\in\mathcal K_N}a_k^3=\sum_p b_p^3N^{-(p-1)/2}\le N^{-1/2}\sum_p b_p^3 .
+\end{equation}
+
+\subsection{Admissible disorder}
+
+\begin{definition}[Admissible disorder]\label{def:admissible}
+For each $N$ let $\omega_N$ be a random element of some measurable space (the \emph{environment}) and let
+$X=X^{(N)}=(X_k)_{k\in\mathcal K_N}$ be real random variables such that, conditionally on $\omega_N$, the
+$X_k$ are independent with $\mathbb E[X_k\mid\omega_N]=0$ and $\mathbb E[X_k^2\mid\omega_N]=1$. For
+$\varepsilon>0$ and even $p$ put
+\[
+ L_{N,p}(\varepsilon)=\operatorname*{ess\,sup}_{\omega_N}\;N^{-p}\sum_{I\in[N]^p}
+ \mathbb E\big[X_{(p,I)}^2\,\mathbf 1\{|a_{p,N}X_{(p,I)}|>\varepsilon\}\,\big|\,\omega_N\big]\in[0,1].
+\]
+The sequence is \emph{admissible} if $L_{N,p}(\varepsilon)\to0$ as $N\to\infty$ for every even $p$ and every
+$\varepsilon>0$. We then set
+\[
+ H_N^X(\sigma)=\sum_{k=(p,I)\in\mathcal K_N}a_kX_k\sigma_I,\qquad \sigma\in\{-1,1\}^N,
+\]
+and, for $\beta\ge0$ and $h\in\mathbb R$,
+\[
+ G^X_{N,h,\beta}(\sigma)=\frac{\exp\big(\beta H^X_N(\sigma)+h\sum_i\sigma_i\big)}{Z^X_{N,h,\beta}},\qquad
+ F^X_{N,h,\beta}=\frac1N\log Z^X_{N,h,\beta},
+\]
+with $G^X_{N,h}=G^X_{N,h,1}$ and $F^X_{N,h}=F^X_{N,h,1}$ as in \cite[(1.2)]{AL}. Gibbs averages $\langle\cdot\rangle$ are
+taken at fixed $(\omega_N,X)$. Here $\mathbb E$ averages over $(\omega_N,X)$, and $\mathcal L^X_N$ is the law
+\cite[(1.4)]{AL} of the overlap array under $\mathbb E\,G^{X\,\otimes\infty}_{N,h}$.
+\end{definition}
+
+For each $\sigma$ the series defining $H_N^X(\sigma)$ has independent centered terms (given $\omega_N$) with
+summable variances $\sum_k a_k^2=N\xi(1)$, so it converges almost surely and in $L^2$. Since
+$\{-1,1\}^N$ is finite, this holds simultaneously for all $\sigma$. We only use $H^X_N$ on
+$\{-1,1\}^N$. The continuous version on $[-1,1]^N$ in \cite[Appendix~A]{AL} is needed only inside the
+Gaussian estimates of \cite{AL} that we quote.
+
+Put
+\begin{equation}\label{eq:T-Lambda}
+ \Lambda_N(\varepsilon)=\sum_p b_p^2L_{N,p}(\varepsilon),\qquad
+ \Lambda'_N(\varepsilon)=\sum_p p\,b_p^2L_{N,p}(\varepsilon).
+\end{equation}
+Since $0\le L_{N,p}\le1$ and $\sum_p p\,b_p^2<\infty$, dominated convergence gives
+$\Lambda_N(\varepsilon),\Lambda'_N(\varepsilon)\to0$ for every $\varepsilon>0$ when the sequence is admissible.
+
+\begin{remark}[Examples and sharpness]\label{rem:T-examples}
+\begin{enumerate}
+\item \emph{Common law.} If the $X_k$ are i.i.d.\ copies of a variable $X$ with $\mathbb EX=0$ and
+$\mathbb EX^2=1$, and $\omega_N$ is trivial, then
+$L_{N,p}(\varepsilon)=\mathbb E[X^2\mathbf 1\{|X|>\varepsilon N^{(p-1)/2}/b_p\}]\to0$ for every active order $p$ (that is, $b_p>0$). For inactive orders $a_{p,N}=0$ and $L_{N,p}\equiv0$. No further
+moment, symmetry or matching assumption is involved. The Gaussian model of \cite{AL} is the case
+$X\sim N(0,1)$. We denote its couplings by $Z=(Z_k)$.
+\item \emph{Independent arrays.} If the $X_k$ are independent (not necessarily identically distributed)
+with mean zero and variance one, admissibility is the averaged Lindeberg condition
+$N^{-p}\sum_{I}\mathbb E[X_{(p,I)}^2\mathbf 1\{|X_{(p,I)}|>\varepsilon N^{(p-1)/2}/b_p\}]\to0$ at each active order.
+\item \emph{The condition cannot be dropped for arrays}. For SK
+($\xi(q)=\beta^2q^2/2$, $\beta>1$, $h=0$), let $X_{(2,(i,j))}=N^{3/2}\eta_{ij}s_{ij}$ with independent
+$\eta_{ij}\sim\mathrm{Bernoulli}(N^{-3})$ and independent symmetric signs $s_{ij}$. These variables have mean
+zero and variance one, but $L_{N,2}(\varepsilon)=1$ for $N$ large. With probability at least $1-N^2\cdot N^{-3}=1-1/N$
+all $N^2$ couplings vanish, so $G^X_{N,0}$ is uniform and $R_{12}\to0$ in law. Since $\mu_{\xi,0}\neq\delta_0$
+for $\beta>1$, the conclusion of Theorem~\ref{thm:T-main} fails. Thus matching the first two moments alone does not suffice for arbitrary arrays.
+\end{enumerate}
+\end{remark}
+
+\begin{lemma}[Relabeling and deletion]\label{lem:T-closure}
+Let $(\omega_N,X^{(N)})_N$ be admissible.
+\begin{enumerate}
+\item[(a)] Let $\pi_N$ be a uniform permutation of $[N]$, independent of $(\omega_N,X^{(N)})$, and set
+$X^{\pi}_{(p,I)}=X_{(p,\pi(I))}$ with $\pi(I)=(\pi(i_1),\dots,\pi(i_p))$. Then $((\omega_N,\pi_N),X^\pi)$ is
+admissible with the same $L_{N,p}$, its disorder law is invariant under every fixed permutation of the
+sites, and $\mathcal L^{X^\pi}_N=\mathcal L^X_N$ for every $N$.
+\item[(b)] Let $Y^{(N)}_{(p,I)}=X^{(N+1)}_{(p,I)}$ for $I\in[N]^p$, with environment $\omega_{N+1}$. Then
+$(\omega_{N+1},Y^{(N)})_N$ is admissible as an $N$-site sequence with coefficients $a_{p,N}$. In fact
+$L^Y_{N,p}(\varepsilon)\le\min\{1,(1+1/N)^pL^X_{N+1,p}(\varepsilon/2)\}$ for $N\ge p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(a) Given $(\omega_N,\pi_N)$ the variables $X^\pi_k$ are a relabeling of the $X_k$, so they are independent
+with the same first two moments. The sum defining $L_{N,p}$ is invariant under $I\mapsto\pi(I)$. Next,
+$H^{X^\pi}_N(\sigma)=\sum_{J}a_{p,N}X_{(p,J)}\sigma_{\pi^{-1}(J)}=H^X_N(\sigma\circ\pi^{-1})$, and the field term is
+also invariant. Hence $G^{X^\pi}_{N,h}$ is the image of $G^X_{N,h}$ under $\sigma\mapsto\sigma\circ\pi$, which
+preserves all overlaps. For a fixed permutation $\rho$, the pair $(\pi_N\circ\rho,X)$ has the same law as
+$(\pi_N,X)$, so the law of $X^\pi$ is invariant under relabeling by $\rho$.
+
+(b) Independence and the two moments are inherited. For $N\ge p$ we have
+$(1+1/N)^{(p-1)/2}\le e^{p/(2N)}<2$, so $a_{p,N+1}\ge a_{p,N}/2$ and
+$\{|a_{p,N}X|>\varepsilon\}\subseteq\{|a_{p,N+1}X|>\varepsilon/2\}$. Enlarging the index set from $[N]^p$ to
+$[N+1]^p$ gives the factor $((N+1)/N)^p$. The bound by $1$ follows from $\mathbb E[X^2\mid\omega]=1$.
+Each bound tends to zero at fixed $p$.
+\end{proof}
+
+\subsection{Three elementary estimates}
+
+\begin{lemma}[Derivatives of Gibbs averages]\label{lem:T-deriv}
+Let $\Omega$ be finite, $\mu$ a positive measure on $\Omega$, $s:\Omega\to[-B,B]$ and
+$\mu_x(\mathrm dy)=e^{xs(y)}\mu(\mathrm dy)/\mu(e^{xs})$. For $F:\Omega\to\mathbb R$ put $\varphi(x)=\mu_x(F)$ and
+$\psi(x)=\log\mu(e^{xs})$. Then $\psi'=\mu_x(s)$, $0\le\psi''\le B^2$, $|\psi'''|\le 2B^3$, and
+$|\varphi'|\le 2B\|F\|_\infty$, $|\varphi''|\le 8B^2\|F\|_\infty$, $|\varphi'''|\le 64B^3\|F\|_\infty$.
+\end{lemma}
+
+\begin{proof}
+Write $\tilde s=s-\mu_x(s)$ and $\tilde F=F-\mu_x(F)$, so $|\tilde s|\le2B$ and $|\tilde F|\le2\|F\|_\infty$.
+Then $\psi''=\mu_x(\tilde s^2)\le B^2$ (the variance of a $[-B,B]$-valued variable), and
+$|\psi'''|=|\mu_x(\tilde s^3)|\le 2B\,\mu_x(\tilde s^2)\le2B^3$. The derivatives of $\varphi$ are joint
+cumulants. In particular $\varphi'=\mu_x(\tilde F\tilde s)$, $\varphi''=\mu_x(\tilde F\tilde s^2)$, and
+$\varphi'''=\mu_x(\tilde F\tilde s^3)-3\mu_x(\tilde F\tilde s)\mu_x(\tilde s^2)$. Indeed $|\varphi'|\le B\|F\|_\infty$ by Cauchy--Schwarz,
+$|\varphi''|\le 2B^2\|F\|_\infty$ by the variance bound, and the two
+terms in the third derivative are bounded by $4B^3\|F\|_\infty$ and
+$3B^3\|F\|_\infty$. We use looser constants in the statement.
+\end{proof}
+
+\begin{lemma}[One-coordinate replacement]\label{lem:T-one}
+Let $f\in C^3(\mathbb R)$ with $|f''|\le M_2$ and $|f'''|\le M_3$. Let $X$ be a real variable with
+$\mathbb EX=0$ and $\mathbb EX^2=1$, let $Z\sim N(0,1)$, and let $a>0$, $\varepsilon>0$. Then
+\[
+ |\mathbb Ef(aX)-\mathbb Ef(aZ)|\le M_2a^2\,\mathbb E[X^2\mathbf 1\{|aX|>\varepsilon\}]+\tfrac{M_3}{6}\varepsilon a^2
+ +\tfrac{M_3}{3}a^3 .
+\]
+\end{lemma}
+
+\begin{proof}
+Write $f(y)=f(0)+f'(0)y+\frac12f''(0)y^2+r(y)$. Taylor's theorem gives both
+$|r(y)|\le M_2y^2$ (because $|f''(\eta)-f''(0)|\le2M_2$) and $|r(y)|\le M_3|y|^3/6$. The first two
+moments of $aX$ and $aZ$ agree, so $\mathbb Ef(aX)-\mathbb Ef(aZ)=\mathbb Er(aX)-\mathbb Er(aZ)$. Bound
+$|r(aX)|$ by $M_2(aX)^2$ on $\{|aX|>\varepsilon\}$ and by $M_3|aX|^3/6\le M_3\varepsilon(aX)^2/6$ on the
+complement. For the Gaussian term use $\mathbb E|Z|^3=2\sqrt{2/\pi}\le2$.
+\end{proof}
+
+\begin{lemma}[Monotonicity in the coefficients]\label{lem:T-mono}
+Fix $d\ge1$, inverse temperatures $\beta_1,\dots,\beta_d\in[0,\bar\beta]$, $h\in\mathbb R$, a nonempty set
+$C\subseteq(\{-1,1\}^N)^d$ and a deterministic function $\Psi:(\{-1,1\}^N)^d\to\mathbb R$. For a coefficient
+sequence $b=(b_p)$ and disorder $W\in\{X,Z\}$ define
+\begin{equation}\label{eq:T-F}
+ F^W_N(b)=F^W_N(b;C,\Psi)=\frac1N\log\sum_{(\sigma^1,\dots,\sigma^d)\in C}
+ \exp\Big(\sum_{l=1}^d\big[\beta_lH^W_N(\sigma^l)+h\textstyle\sum_i\sigma^l_i\big]+\Psi(\sigma^1,\dots,\sigma^d)\Big),
+\end{equation}
+where $H^W_N$ uses the coefficients $b$. Put $B=d\bar\beta$. If $b\le b'$ coordinatewise and both satisfy
+\cite[(1.1)]{AL}, then almost surely
+\[
+ 0\le\mathbb E[F^W_N(b')\mid\omega_N]-\mathbb E[F^W_N(b)\mid\omega_N]\le\frac{B^2}2\sum_p\big(b_p'^2-b_p^2\big).
+\]
+In particular, for the plain pressure $p_N(b)=\mathbb EF^W_{N,h}$ ($d=1$, $\beta_1=1$, $C$ everything,
+$\Psi=0$), we have $0\le\partial_{b_p}p_N(b)\le b_p$ for every $p$.
+\end{lemma}
+
+\begin{proof}
+First assume that $b'$, and hence $b$, has finitely many nonzero entries. Then $F^W_N$ depends on
+finitely many couplings and is smooth in each $b_p$. For a coupling $k=(p,I)$ put
+$s_k=\sum_l\beta_l\sigma^l_I\in[-B,B]$ and let $\langle\cdot\rangle_C$ be the Gibbs average in \eqref{eq:T-F}.
+Then
+$\partial_{b_p}F^W_N=N^{-1}\sum_{I}N^{-(p-1)/2}W_{(p,I)}\langle s_{(p,I)}\rangle_C$.
+Fix $k$ and condition on $\omega_N$ and on all couplings except $W_k$. As a function of $W_k=x$, the
+quantity $\phi(x)=\langle s_k\rangle_C$ satisfies $\phi'(x)=a_k\langle\tilde s_k^2\rangle_C\in[0,a_kB^2]$ by
+Lemma~\ref{lem:T-deriv}. Since $\mathbb E[W_k]=0$ and $\phi(0)$ does not depend on $W_k$,
+\[
+ \mathbb E[W_k\phi(W_k)]=\mathbb E[W_k(\phi(W_k)-\phi(0))]\in\big[0,\,a_kB^2\,\mathbb EW_k^2\big]=[0,a_kB^2],
+\]
+because $x(\phi(x)-\phi(0))\in[0,a_kB^2x^2]$. Summing over the $N^p$ tuples $I$ gives
+$0\le\partial_{b_p}\mathbb E[F^W_N\mid\omega_N]\le N^{-1}N^pN^{-(p-1)/2}a_{p,N}B^2=b_pB^2$. Integrating along the
+segment from $b$ to $b'$ gives the claim. For general $b\le b'$, approximate by the truncations
+$b^{\le P}=(b_p\mathbf 1_{p\le P})$. At fixed $N$, $H^W_N(\sigma)$ with coefficients $b^{\le P}$ converges
+almost surely and in $L^2$ to $H^W_N(\sigma)$ for each of the finitely many $\sigma$, and
+$|F^W_N|\le N^{-1}\log|C|+N^{-1}\|\Psi\|_\infty+|h|d+B N^{-1}\sum_\sigma|H^W_N(\sigma)|$ is uniformly integrable along
+the truncations. So the conditional expectations converge, and the inequality passes to the limit.
+For the last statement take $b'=b+te_p$, divide by $t$, and let $t\downarrow0$. The left derivative is
+treated in the same way.
+\end{proof}
+
+\subsection{Pressures and their concentration}
+
+\begin{proposition}[Universality of constrained pressures]\label{prop:T-pressure}
+In the setting of Lemma~\ref{lem:T-mono}, for every $\varepsilon\in(0,1]$, almost surely,
+\[
+ \big|\mathbb E[F^X_N(b)\mid\omega_N]-\mathbb EF^Z_N(b)\big|
+ \le B^2\Lambda_N(\varepsilon)+\frac{B^3}3\,\xi(1)\,\varepsilon+\frac{2B^3}{3}N^{-1/2}\sum_pb_p^3=:\rho_N(\varepsilon,B).
+\]
+The bound is uniform in $C$, $\Psi$, $h$ and $\beta\in[0,\bar\beta]^d$, and $\lim_{\varepsilon\downarrow0}\limsup_N\rho_N(\varepsilon,B)=0$.
+\end{proposition}
+
+\begin{proof}
+\emph{Finite mixtures.} Suppose $b_p=0$ for $p>P$. Enumerate the finitely many couplings with nonzero
+coefficient as $k_1,\dots,k_K$, and take $Z$ independent of $(\omega_N,X)$. Let $W^{(j)}$ use $Z_{k_i}$ for $i\le j$
+and $X_{k_i}$ for $i>j$. Conditionally on $\omega_N$ and on all coordinates except the $j$-th,
+$y\mapsto F_N$ with $a_{k_j}W_{k_j}=y$ is $N^{-1}\psi(y)$ for $\psi$ as in Lemma~\ref{lem:T-deriv}, with
+$s=s_{k_j}\in[-B,B]$. So $M_2=B^2/N$ and $M_3=2B^3/N$ in Lemma~\ref{lem:T-one}, and
+\[
+ \big|\mathbb E[F_N(W^{(j-1)})-F_N(W^{(j)})\mid\omega_N]\big|\le\frac{B^2}N a_{k_j}^2
+ \mathbb E[X_{k_j}^2\mathbf 1\{|a_{k_j}X_{k_j}|>\varepsilon\}\mid\omega_N]+\frac{B^3}{3N}\varepsilon a_{k_j}^2+\frac{2B^3}{3N}a_{k_j}^3 .
+\]
+Summing over $j$ and using \eqref{eq:T-sumsq} and the definition of $\Lambda_N$ gives the bound, since
+\[
+N^{-1}\sum_ka_k^2\mathbb E[X_k^2\mathbf 1\{|a_kX_k|>\varepsilon\}\mid\omega_N]\le\sum_pb_p^2L_{N,p}(\varepsilon).
+\]
+
+\emph{General mixtures.} By Lemma~\ref{lem:T-mono}, for both $W=X$ and $W=Z$,
+$0\le\mathbb E[F^W_N(b)-F^W_N(b^{\le P})\mid\omega_N]\le\frac{B^2}{2}\sum_{p>P}b_p^2$. The finite-mixture bound for $b^{\le P}$
+is dominated by the bound with $b$. Let $P\to\infty$.
+\end{proof}
+
+\begin{corollary}[Parisi formula]\label{cor:T-parisi}
+For every admissible sequence, $\mathbb E[F^X_{N,h}\mid\omega_N]\to\mathcal P(\xi,h)$ essentially uniformly in $\omega_N$, where
+$\mathcal P$ is the Parisi formula. The same holds with $\xi$ replaced by $\beta^2\xi$.
+\end{corollary}
+
+\begin{proof}
+Apply Proposition~\ref{prop:T-pressure} with $d=1$ and the Gaussian Parisi formula used in \cite{AL}.
+\end{proof}
+
+\begin{lemma}[Concentration]\label{lem:T-conc}
+In the setting of Lemma~\ref{lem:T-mono}, $\operatorname{Var}(F^X_N(b)\mid\omega_N)\le B^2\xi(1)/N$ almost surely.
+\end{lemma}
+
+\begin{proof}
+Conditionally on $\omega_N$ the couplings are independent. By Lemma~\ref{lem:T-deriv},
+$|\partial F^X_N/\partial X_k|\le a_kB/N$. Replacing $X_k$ by an independent copy $X'_k$ therefore changes
+$F^X_N$ by at most $a_kB|X_k-X_k'|/N$. The Efron--Stein inequality (valid for square-integrable functions
+of countably many independent variables) gives
+$\operatorname{Var}(F^X_N\mid\omega_N)\le\frac12\sum_k\frac{a_k^2B^2}{N^2}\,\mathbb E[(X_k-X'_k)^2\mid\omega_N]=\frac{B^2}{N^2}\sum_ka_k^2=\frac{B^2\xi(1)}N$.
+\end{proof}
+
+\begin{lemma}[Overlap moments from coefficient derivatives]\label{lem:T-ibp}
+Let $p_N(b)=\mathbb E[F^X_{N,h}\mid\omega_N]$, write $\langle\cdot\rangle$ for $G^X_{N,h}$-averages, and let $p$ be an
+order with $b_p>0$. For every $\varepsilon\in(0,1]$, almost surely,
+\[
+ \Big|\partial_{b_p}p_N(b)-b_p\big(1-\mathbb E[\langle R_{12}^p\rangle\mid\omega_N]\big)\Big|
+ \le b_p\big(L_{N,p}(\varepsilon)+2\varepsilon\big)+2b_p^2N^{-(p-1)/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+As in the proof of Lemma~\ref{lem:T-mono},
+$\partial_{b_p}p_N=N^{-1}\sum_{I\in[N]^p}N^{-(p-1)/2}\mathbb E[X_{(p,I)}f_I(X_{(p,I)})\mid\omega_N]$, where $f_I(x)$ is
+$\langle\sigma_I\rangle$ with $X_{(p,I)}=x$ and all other couplings fixed. Write $c=a_{p,N}$. Then
+$f_I'=c(1-f_I^2)\in[0,c]$ and $|f_I''|=|2cf_If_I'|\le2c^2$, so $|f_I'(y)-f_I'(0)|\le\min(c,2c^2|y|)$. With
+$X=X_{(p,I)}$ and $\mathbb E[X^2\mid\cdot]=1$, the identity $X(f_I(X)-f_I(0))=X^2\int_0^1f_I'(uX)\,\mathrm du$ gives
+\[
+ \mathbb E[Xf_I(X)]-\mathbb E[f_I'(X)]=\mathbb E\Big[X^2\!\int_0^1\!(f'_I(uX)-f'_I(0))\,\mathrm du\Big]-\mathbb E[f'_I(X)-f'_I(0)].
+\]
+The first term is at most $\mathbb E[X^2\min(c,2c^2|X|)]\le c\,\mathbb E[X^2\mathbf 1\{c|X|>\varepsilon\}]+2c\varepsilon$, and the
+second at most $2c^2\mathbb E|X|\le2c^2$. Also $\mathbb E[f_I'(X)]=c(1-\mathbb E\langle\sigma_I\rangle^2)$, and
+$\sum_{I\in[N]^p}\langle\sigma_I\rangle^2=\langle(\sum_i\sigma^1_i\sigma^2_i)^p\rangle=N^p\langle R_{12}^p\rangle$. Since
+$N^{-1}N^{-(p-1)/2}c\cdot N^p=b_p$ and $c\,N^{(p-1)/2}=b_p$, summing over $I$ gives the main term
+$b_p(1-\mathbb E[\langle R^p_{12}\rangle\mid\omega_N])$. The error is at most
+$N^{-1}\sum_IN^{-(p-1)/2}\big(c\,\mathbb E[X_{(p,I)}^2\mathbf 1\{c|X_{(p,I)}|>\varepsilon\}\mid\omega_N]+2c\varepsilon+2c^2\big)
+\le b_pL_{N,p}(\varepsilon)+2b_p\varepsilon+2b_p^2N^{-(p-1)/2}$.
+\end{proof}
+
+\subsection{Replacing the couplings at one site}
+
+For an $(N+1)$-site system let
+$\mathcal J_{N+1}=\{(p,I)\in\mathcal K_{N+1}:N+1\in\{i_1,\dots,i_p\}\}$ be the couplings \emph{incident} to the
+last site, including those in which $N+1$ occurs more than once. Given admissible $X=X^{(N+1)}$, let
+$X^\sharp$ agree with $X$ off $\mathcal J_{N+1}$ and equal $Z_k$ on $\mathcal J_{N+1}$, where the $Z_k$ are i.i.d.\
+$N(0,1)$ and independent of $(\omega_{N+1},X)$. Put
+\[
+ R_{N+1}(\varepsilon\mid\omega)=\sum_{k\in\mathcal J_{N+1}}a_k^2\,\mathbb E\big[X_k^2\mathbf 1\{|a_kX_k|>\varepsilon\}\mid\omega\big].
+\]
+
+\begin{proposition}[Incident replacement on bounded tests]\label{prop:T-row}
+Fix $n\ge1$, inverse temperatures $\beta_1,\dots,\beta_n\in[0,\bar\beta]$ and $h\in\mathbb R$. For a disorder
+$W$, let $\langle\cdot\rangle^W$ be the average under $\bigotimes_{l=1}^nG^W_{N+1,h,\beta_l}$ (Definition~\ref{def:admissible}),
+the product of the Gibbs measures at inverse temperatures $\beta_l$ with common disorder $W$ and field $h$. For every bounded
+$F:(\{-1,1\}^{N+1})^n\to\mathbb R$ and every $\varepsilon\in(0,1]$, with $B=n\bar\beta$, almost surely
+\[
+\begin{aligned}
+ &\big|\mathbb E[\langle F\rangle^X-\langle F\rangle^{X^\sharp}\mid\omega_{N+1}]\big|\\
+ &\qquad\le\|F\|_\infty\Big(8B^2R_{N+1}(\varepsilon\mid\omega_{N+1})+\tfrac{32}{3}B^3\kappa(1)\,\varepsilon+\tfrac{64}{3}B^3(N+1)^{-1/2}\textstyle\sum_pp\,b_p^3\Big).
+\end{aligned}
+\]
+We also have the following bounds.
+\begin{enumerate}
+\item[(i)] For i.i.d.\ couplings with a trivial environment as in Remark~\ref{rem:T-examples}(1),
+$R_{N+1}(\varepsilon\mid\omega)\le\sum_{p:\,b_p>0}p\,b_p^2\,\mathbb E[X^2\mathbf 1\{|X|>\varepsilon(N+1)^{(p-1)/2}/b_p\}]\to0$ (inactive orders contribute nothing).
+\item[(ii)] If the environment contains a uniform relabeling $\pi_{N+1}$ as in Lemma~\ref{lem:T-closure}(a), then
+$\mathbb E[R_{N+1}(\varepsilon\mid\omega_{N+1},\pi_{N+1})\mid\omega_{N+1}]\le\Lambda'_{N+1}(\varepsilon)\to0$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The product measure $\bigotimes_lG^W_{N+1,h,\beta_l}$ is the normalization of
+$\prod_l\exp(\beta_lH^W_{N+1}(\sigma^l)+h\sum_i\sigma^l_i)$ on $(\{-1,1\}^{N+1})^n$. As a function of
+$y=a_kW_k$ it therefore has the form $\mu_y$ of Lemma~\ref{lem:T-deriv}, with
+$s=\sum_l\beta_l\sigma^l_I\in[-B,B]$. So $y\mapsto\langle F\rangle$ has $|\varphi''|\le8B^2\|F\|_\infty$ and
+$|\varphi'''|\le64B^3\|F\|_\infty$. First let only finitely many $b_p$ be nonzero. Replace the incident
+coordinates one at a time as in Proposition~\ref{prop:T-pressure}. Lemma~\ref{lem:T-one} bounds each step
+by $\|F\|_\infty\big(8B^2a_k^2\mathbb E[X_k^2\mathbf 1\{|a_kX_k|>\varepsilon\}\mid\omega]+\frac{32}3B^3\varepsilon a_k^2+\frac{64}3B^3a_k^3\big)$. Since
+$|\{I\in[N+1]^p:N+1\in I\}|=(N+1)^p-N^p\le p(N+1)^{p-1}$ and $a_{p,N+1}^2=b_p^2(N+1)^{-(p-1)}$,
+\[
+ \sum_{k\in\mathcal J_{N+1}}a_k^2\le\sum_pp\,b_p^2=\kappa(1),\qquad
+ \sum_{k\in\mathcal J_{N+1}}a_k^3\le(N+1)^{-1/2}\sum_pp\,b_p^3 .
+\]
+For general mixtures, at fixed $N$ the averages $\langle F\rangle^W$ with coefficients $b^{\le P}$ converge
+almost surely to those with $b$, by almost sure convergence of the finitely many energies, and are
+bounded by $\|F\|_\infty$. The bound is uniform in $P$, so it passes to the limit.
+
+In (i) the conditional law is the specified common law, so the counting bound applies directly. For a nontrivial environment we use (ii), even when the unconditional joint law happens to be a product. For (ii), the incident couplings of $X^\pi$ are the
+couplings $(p,J)$ of $X$ with $\pi(N+1)\in J$. Since $\pi(N+1)$ is uniform on $[N+1]$ and independent of
+$(\omega,X)$, and $J$ has at most $p$ distinct entries,
+$\mathbb E[R_{N+1}\mid\omega]\le\sum_p\frac p{N+1}\sum_{J\in[N+1]^p}a_{p,N+1}^2\mathbb E[X_{(p,J)}^2\mathbf 1\{\cdots\}\mid\omega]
+\le\sum_pp\,b_p^2L_{N+1,p}(\varepsilon)=\Lambda'_{N+1}(\varepsilon)$.
+\end{proof}
+
+\subsection{The finite-size inputs of \cite{AL}}\label{subsec:T-inputs}
+
+We first isolate the comparison and deletion estimates. The additional positivity estimate at nonzero field is Lemma~\ref{lem:field} below. By
+Lemma~\ref{lem:T-closure}(a) we may and do assume that the environment contains an independent uniform
+relabeling. This changes no overlap law, keeps the sequence admissible, and makes the disorder law
+invariant under site permutations. The subsequent identification steps of \cite{AL} take place at the level of limiting
+overlap arrays, directing measures, limiting Gaussian cavity fields and the scalar Parisi functional, and
+do not involve the law of the couplings.
+
+\begin{enumerate}
+\item[\textbf{(I1)}] \emph{Constrained pressure bound} \cite[Lemma~3.3]{AL}. For admissible $X$, with
+$\rho_N=\rho_N(\varepsilon,d)$ from Proposition~\ref{prop:T-pressure} ($\bar\beta=1$),
+\[
+ \mathbb E[F^{D,P_0}_N(\theta)\mid\omega_N]\le d\mathcal P+\theta c+\frac{\theta^2}2+\frac{d(d-1)}4B_\xi\eta^2+\rho_N .
+\]
+\par\smallskip\noindent\emph{Proof.} $F^{D,P_0}_N(\theta)$ is \eqref{eq:T-F} with $C=C_\eta(D)$, $\beta_l=1$ and
+$\Psi=\theta NA_N$, which does not depend on the disorder. Apply Proposition~\ref{prop:T-pressure} and
+then \cite[Lemma~3.3]{AL} to $Z$.
+
+\item[\textbf{(I2)}] \emph{Suppression of deviations} \cite[Lemma~3.4]{AL}. For admissible $X$, with the
+same $\eta_0=\eta_0(\xi,d,\delta)$ and $g=\delta^2/2$, there is $N_0$ such that for $N\ge N_0$, all $0<\eta\le\eta_0$,
+all monomials $P_0$ of the construction and all overlap levels,
+\begin{equation}\label{eq:T-34}
+ \mathbb EG^{\otimes d}_{N,h}\big(C_\eta(D)\cap\{|A_N-c|>\delta\}\big)\le 2e^{-Ng/8}+\frac{C_{d,\xi}}{Ng^2}=:\rho'_N .
+\end{equation}
+\par\smallskip\noindent\emph{Proof.} Repeat the proof of \cite[Lemma~3.4]{AL} conditionally on $\omega_N$, with two changes.
+First, Gaussian concentration is replaced by Chebyshev's inequality. Lemma~\ref{lem:T-conc} gives
+$\mathbb P(|V_N-\mathbb E[V_N\mid\omega_N]|>u\mid\omega_N)\le d^2\xi(1)/(Nu^2)$ for $V_N=F^{D,P_0}_N(\pm\theta)$, and
+$\le\xi(1)/(Nu^2)$ for $V_N=F_{N,h}$. Second, (I1) and Corollary~\ref{cor:T-parisi} are used in place of
+\cite[Lemma~3.3]{AL} and the Parisi formula. First fix $\varepsilon\in(0,1]$ so that $d^3\xi(1)\varepsilon/3\le g/32$. Since $\Lambda_N(\varepsilon)\to0$, choose $N_0$ with $\rho_N\le g/16$ and
+$|\mathbb E[F_{N,h}\mid\omega_N]-\mathcal P|\le g/(16d)$ for $N\ge N_0$. Then off an event of conditional probability
+$\le C_{d,\xi}/(Ng^2)$ we may take the constrained and single-pressure deviations at most
+$g/4$ and $g/(8d)$, respectively. With constraint cost at most $g/4$
+and the two biases at most $g/16$ each after multiplying the
+single-pressure error by $d$, the exponent in \cite[Lemma~3.4]{AL}
+is at most $N(-g+g/4+g/4+g/8+2g/16)=-Ng/4$
+for both signs of $\theta=\delta$. The displayed weaker bound leaves
+room to spare.
+All constants are uniform in $\omega_N$, the overlap levels, $\eta$ and $P_0$ up to environmental null sets, because the bounds in
+Proposition~\ref{prop:T-pressure} and Lemma~\ref{lem:T-conc} are uniform in $C$ and $\Psi$.
+
+\item[\textbf{(I3)}] \emph{The cavity moment estimate} \cite[(4.20)]{AL}, and its two-temperature analogue
+\cite[(9.7)]{AL}. In \cite{AL} the term $C e^{-c_0N}$ enters only through its vanishing as $N\to\infty$ along
+the chosen subsequence. Indeed, \cite[(4.20)]{AL} is passed to the successor limit before the countable
+intersection over constructions is taken. So the same proof applies with $\rho'_N$ from \eqref{eq:T-34}.
+The identity $\mathbb E\langle T_N\chi_NA_N\rangle=\mathbb E\langle T_N\chi_NZ_{t,N}\rangle$ used there needs only invariance of
+the disorder law under site permutations, which our relabeling provides. For \cite[(9.7)]{AL} apply (I2)
+with covariance $\beta_a^2\xi$, using Corollary~\ref{cor:T-parisi} at inverse temperature $\beta_a$.
+
+\item[\textbf{(I4)}] \emph{Active overlap moments} \cite[Corollary~B.2 and (4.4)]{AL}. For admissible $X$ and
+every even $p$ with $b_p>0$, $\lim_N\mathbb E\langle R^p_{12}\rangle_{N,h}=\int q^p\,\mu(\mathrm dq)$ and
+$\lim_N\mathbb E\langle R_{12}\kappa(R_{12})\rangle_{N,h}=\int q\kappa(q)\,\mu(\mathrm dq)$.
+\par\smallskip\noindent\emph{Proof.} $b_p\mapsto\mathbb E[F^X_{N,h}\mid\omega_N]$ is convex, because $\log Z$ is convex in $b_p$ for every
+realization. It converges to $\mathcal P$ for all nearby values of $b_p$ by Corollary~\ref{cor:T-parisi}. (Changing
+$b_p$ to $b_p'\le2b_p$ preserves admissibility, since $\{|a'_{p,N}X|>\varepsilon\}\subseteq\{|a_{p,N}X|>\varepsilon/2\}$.) The
+limit is differentiable at $b_p$ by \cite[Lemma~B.1]{AL}. Hence $\partial_{b_p}p_N(b)\to\partial_{b_p}\mathcal P$.
+Lemma~\ref{lem:T-ibp}, followed by $N\to\infty$ and then $\varepsilon\downarrow0$, gives the first limit with
+$\partial_{b_p}\mathcal P=b_p(1-\int q^p\mathrm d\mu)$ \cite[(B.1)]{AL}. The second follows as in \cite{AL} from
+$r\kappa(r)=\sum_kkb_k^2r^k$ and $\sum_kkb_k^2<\infty$.
+
+\item[\textbf{(I5)}] \emph{Coefficient change under deletion} \cite[Appendix~B.2]{AL}. Let $Y$ be the deleted
+sequence of Lemma~\ref{lem:T-closure}(b), let $G_b$ and $G_{b_N}$ be the Gibbs measures of $Y$ with
+coefficients $b$ and $b_N=(b_p(N/(N+1))^{(p-1)/2})_p$, coupled through the same $Y$. Then
+$\mathbb E[D(G_b\|G_{b_N})+D(G_{b_N}\|G_b)]\to0$.
+\par\smallskip\noindent\emph{Proof.} The identity \cite[(B.6)]{AL} uses only $\mathbb EG_a(H_{N,p})=N\partial_pp_N(a)$, which holds for any
+admissible disorder by differentiation under the expectation.
+For termwise averaging at fixed $N$, the order-$p$ Hamiltonian with unit
+coefficient satisfies
+\[
+ \mathbb E\max_\sigma |H_{N,p}^Y(\sigma)|
+ \le\sum_\sigma \left(\mathbb E |H_{N,p}^Y(\sigma)|^2\right)^{1/2}
+ =2^N\sqrt N .
+\]
+This is uniform in $p$, and $\sum_p b_p<\infty$ by exponential
+summability. Thus the series of absolute first moments with weights
+$|b_p-b_{p,N}|$ converges. For estimates uniform in $N$, Lemma~\ref{lem:T-mono}
+gives $|\partial_pp_N(a)|\le a_p$ for every nonnegative $a$, and hence
+$|p_N(a)-p_N(a')|\le\sum_j\max(a_j,a_j')|a_j-a_j'|$. This replaces the Gaussian interpolation bound in
+\cite[Appendix~B.2]{AL}, giving
+$|p_N(b_N+te_p)-p_N(b+te_p)|\le\sum_jb_j|b_{j,N}-b_j|+|t||b_{p,N}-b_p|\to0$ for $|t|<b_p/2$. The rest of the
+argument in \cite[Appendix~B.2]{AL}, namely convexity, Corollary~\ref{cor:T-parisi} for $Y$ and dominated
+convergence with the summable bound $N|b_{p,N}-b_p|\,|\partial_pp_N(b_N)-\partial_pp_N(b)|\le(p-1)b_p^2$, is unchanged.
+
+\item[\textbf{(I6)}] \emph{The cavity representation} \cite[Lemma~4.1, Appendix~B.3--B.4]{AL}. For admissible
+$X$ (with relabeling), \cite[Lemma~4.1]{AL} holds. The predecessor is now a physical overlap law of the
+admissible deleted sequence $Y$ of Lemma~\ref{lem:T-closure}(b). For i.i.d.\ couplings, $Y^{(N)}$ has the same
+law as $X^{(N)}$, so the predecessor is physical for the original model, exactly as in \cite{AL}.
+\par\smallskip\noindent\emph{Proof.} Every bounded continuous function of finitely many overlaps and last-site spins of finitely
+many replicas is a bounded function $F$ of the configurations. By Proposition~\ref{prop:T-row} (with all
+$\beta_l=1$), together with (ii) averaged over the permutation, $X$ and $X^\sharp$ have the same subsequential joint limits of
+overlaps and added-site spins. For $X^\sharp$ the decomposition
+$H_{N+1}(\sigma,\epsilon)=H^{\mathrm{red}}_N(\sigma)+\epsilon z_N(\sigma)+W_N(\sigma,\epsilon)$ of \cite[proof of Lemma~4.1]{AL}
+holds. Here $H^{\mathrm{red}}_N$ is built from $Y$ with coefficients $b_N$, and $(z_N,W_N)$ are centered Gaussian
+processes, independent of $(\omega_{N+1},Y)$, with exactly the covariances computed in \cite{AL}, because
+every coupling containing $N+1$ is now standard Gaussian. The proof of \cite[Lemma~4.1]{AL} and of
+\cite[Appendix~B.3--B.4]{AL} uses the reduced system only as a random Gibbs measure independent of
+$(z_N,W_N)$. Its finite-$N$ estimates (the total-variation bound for omitting $W_N$ in \cite[Appendix~B.3]{AL} and
+the denominator and numerator bounds in \cite[Appendix~B.4]{AL}) use Gaussian exponential moment estimates controlled solely by
+the incident covariance bounds and are uniform in the reduced Gibbs measure. They therefore hold conditionally
+on $(\omega_{N+1},Y)$, and then also after averaging over $(\omega_{N+1},Y)$. The subsequential convergence of
+overlap arrays and added-site spins, and hence the predecessor and successor laws, refer to the
+\emph{averaged} laws, exactly as in \cite{AL}. The comparison of $G^{\mathrm{red}}_{N,h}$ with the $N$-site
+measure at coefficients $b$ is (I5) for $Y$.
+
+\item[\textbf{(I7)}] \emph{Overlap--magnetization identity} \cite[(4.5)]{AL}. Its proof uses only site
+exchangeability of the disorder law, provided by the relabeling, and (I6).
+
+\item[\textbf{(I8)}] \emph{Two temperatures} \cite[Lemmas~9.4--9.5]{AL}. Lemma~9.4 follows from (I3) at
+inverse temperature $\beta_a$. Lemma~9.5 follows as in (I6), now applying Proposition~\ref{prop:T-row} to
+replicas of both types (the incident couplings are shared), and (I5) separately for $\beta_1^2\xi$ and $\beta_2^2\xi$.
+After replacement, the incident field of type $a$ is $\beta_az_N$ with a common Gaussian $z_N$, which is the
+input of \cite[Lemma~9.5]{AL}.
+\end{enumerate}
+
+\begin{remark}\label{rem:T-predecessor}
+The predecessor need not come from the very same triangular array.
+The relevant closure is under deletion at fixed limiting coefficients.
+Proposition~\ref{prop:interface} verifies the argument for this class,
+including the use of both marginal limits in \cite[Corollary~1.6]{AL}.
+\end{remark}
+
+\begin{theorem}[Universality of the Parisi structure]\label{thm:T-main}
+Let $\xi$ satisfy \cite[(1.1)]{AL}, $h\in\mathbb R$, and let $(\omega_N,X^{(N)})_N$ be admissible. This includes
+i.i.d.\ couplings with mean zero and variance one, and independent arrays under the averaged Lindeberg
+condition. Then the conclusions of \cite[Theorems~1.1--1.3 and Corollaries~1.4--1.6]{AL} hold for
+$G^X_{N,h}$ and $\mathcal L^X_N$. These are the Ghirlanda--Guerra identities (at zero field, for absolute overlap insertions given the old signed array), convergence of the full signed and absolute
+overlap arrays to the (sign-randomized at $h=0$) Ruelle probability cascade array of $\mu_{\xi,h}$, the
+limiting law of the quenched overlap distribution, and the hierarchical consequences. At $h=0$, let
+$\beta_1,\beta_2>0$ be distinct, and suppose $\mu_{\beta_1^2\xi,0}$ and $\mu_{\beta_2^2\xi,0}$ have common positive support points tending to zero as in \cite[(9.1)]{AL}, or one of the measures is $\delta_0$. Then the conclusion of
+\cite[Theorem~9.1]{AL} holds for $G^X_{N,0,\beta_1}$ and $G^X_{N,0,\beta_2}$ with common disorder. For one replica
+of each type, $\lim_N\mathbb E\langle(R^{12}_N)^2\rangle=0$. For the zero-field SK model ($\xi(q)=q^2/2$) this holds
+for all $0\le\beta_1<\beta_2$, as in \cite[Corollary~9.2]{AL}.
+\end{theorem}
+
+\begin{proof}
+Apply Proposition~\ref{prop:interface} below, using (I1)--(I8) and
+Lemma~\ref{lem:field}. The resulting identification in every subsequence
+implies full convergence. For the two-temperature assertion use the
+limiting argument in \cite[Theorem~9.1]{AL} with the stated support
+hypotheses. In SK the required support follows from
+\cite[Theorem~1.1]{Lop} for $\beta>1$. At $\beta\le1$ the squared
+overlap at that temperature tends to zero in mean, so the trace
+Cauchy--Schwarz argument of \cite[Corollary~9.2]{AL} applies.
+\end{proof}
+
+\begin{remark}[Relation to earlier universality results]\label{rem:T-prior}
+Universality, under mean zero and finite variance, of the Ghirlanda--Guerra identities for the
+\emph{active} moments $R_{12}^p$ with $b_p>0$ is due to \cite{Chen}. This includes SK, where the only active moment
+is $R_{12}^2$. For generic models the active moments determine the overlap distribution and the full identities,
+and the two-moment result for generic models is \cite[Theorem~3.1]{Chen}. The comparison and chaos theorems in \cite[Theorems~4--8]{AC} have extra moment or order restrictions. For non-generic models such
+as pure SK, the active identities do not determine the overlap law. Theorem~\ref{thm:T-main} supplies, under two
+moments and for every mixed even model, the \emph{full} Ghirlanda--Guerra identities in the convention of the introduction (absolute insertions at zero field), the identification of the
+overlap marginal with the Parisi measure, the full array and its quenched law. Temperature chaos follows under the additional hypotheses of the theorem. For independent arrays we use the averaged Lindeberg condition in Definition~\ref{def:admissible}.
+\end{remark}
+\subsection{Identifying the limiting laws}
+
+\begin{lemma}[Positive overlap in a field]\label{lem:field}
+Let $h\ne0$ and $q_0=\min\operatorname{supp}\mu_{\xi,h}$. For
+each $\delta>0$ and every admissible sequence,
+\[
+ {\mathbb E}\big[(G^X_{N,h})^{\otimes2}
+     \{R_{12}\le q_0-\delta\}\big]\longrightarrow0.
+\]
+\end{lemma}
+
+\begin{proof}
+The Gaussian estimate used in \cite[(4.21)]{AL} is a separate input
+from the one-group and two-group bounds in (I1). We transfer it via
+a gap in the pressure. For the event $C=\{R_{12}\le q_0-\delta\}$
+write $p_N^W(C)=(G^W_{N,h})^{\otimes 2}(C)$. If $q_0-\delta<-1$ there is nothing to prove.
+Otherwise $C$ contains every antipodal pair. The Gaussian
+case of \cite[Theorem~7(i), (29)]{WChen} gives
+$\mathbb E p_N^Z(C)\le C_\delta e^{-c_\delta N}$, with $c_\delta>0$.
+Indeed in that result take inverse temperature one, coefficients
+$\gamma_p=b_p$ for even orders and zero otherwise, and the fixed
+field $h$. The power series is nonzero, even, convex on $[-1,1]$
+and exponentially summable, and the constant from counting measure
+does not affect its minimizer. Also $q_0>0$ by the scalar argument
+preceding \cite[(4.21)]{AL}.
+
+By Jensen's inequality,
+\[
+ \mathbb E\big[N^{-1}\log p_N^Z(C)\big]
+         \le -c_\delta+N^{-1}\log C_\delta .
+\]
+The logarithm divided by $N$ is the two-replica pressure with
+constraint $C$ and zero extra potential minus twice the unconstrained
+one-replica pressure. Apply Proposition~\ref{prop:T-pressure} to
+both terms. For all sufficiently large $N$ the mean of this difference
+for $X$ given $\omega_N$ is at most $-c_\delta/2$ almost surely.
+Lemma~\ref{lem:T-conc} bounds its conditional variance by $O(1/N)$.
+Hence $\mathbb E p_N^X(C)\le e^{-Nc_\delta/4}+O_\delta(1/N)$.
+No exponential concentration of the non-Gaussian disorder is required.
+\end{proof}
+
+\begin{proposition}[Transfer of the limiting cavity argument]
+\label{prop:interface}
+Fix the mixture and field. Let $\mathcal C$ consist of all
+subsequential \emph{averaged} overlap laws of admissible sequences.
+Every member of $\mathcal C$ has a cavity representation as a successor
+with a predecessor in $\mathcal C$. For each such representation
+obtained by deletion the conditional magnetization assertions
+\cite[(4.15)--(4.18)]{AL} hold. Consequently the successor has
+the full overlap identities and the sign structure of
+\cite[Theorems~1.1--1.2]{AL}. For a pair of temperatures the joint
+cavity representation of \cite[Lemma~9.5]{AL} holds with the same
+common Gaussian field as there.
+\end{proposition}
+
+\begin{proof}
+We begin with the joint law of the restored spins and the overlaps.
+Fix a realizing subsequence. Relabel before deletion and extract a
+further subsequence for the array on the remaining sites and the joint
+law of the full overlaps and the added-site spins. Compactness here
+only concerns countably many coordinates in compact intervals or
+finite sets. The deleted sequence is admissible by
+Lemma~\ref{lem:T-closure}. Part (I5) identifies its limiting law
+with the predecessor at the original coefficients. We never average
+a directing measure before applying the cavity tilt.
+
+Here is the normalization argument in (I6) in detail. After the
+incident replacement, the terms containing the new site at least
+twice have variance at most
+$\sum_p b_p^2p(p-1)/(2(N+1))$ by counting pairs of positions.
+For any base spin law $\pi$ independent of this centered Gaussian
+remainder $W$, the mean relative entropy from $\pi$ to the law tilted
+by $e^W$ is at most $\sup_\sigma{\mathbb E}W(\sigma)^2/2$ by Jensen.
+Thus dropping it costs $o(1)$ for fixed replica counts. Conditional
+on the reduced measure, the remaining new field $z_N$ has covariance
+$\kappa(NR/(N+1))$. For $n$ prescribed signs $e_i$ of the added
+spins the weight of $n$ reduced samples is
+\[
+ \frac{2^{-n}\exp(\sum_{i\le n} e_i(h+z_N(\sigma^i)))}
+      {G_N^{\rm red}(\cosh(h+z_N))^n}.
+\]
+Estimate the single normalizer by the average of the coshes on $m$
+extra reduced samples. Both normalizers are at least one. Given the
+reduced disorder, the mean square error after integrating the field is
+at most $(1+e^{2\kappa(1)}\cosh(2h))/(2m)$, and the second moment of
+the numerator is at most $4^{-n}\exp(2n|h|+2n^2\kappa(1))$.
+The inverse power is $n$-Lipschitz on $[1,\infty)$, giving
+$O(m^{-1/2})$ error on bounded tests, uniformly over the reduced
+measure. These bounds are conditional. The next limit uses the
+averaged array law. At fixed $m$, integration over the Gaussian
+vector gives a continuous function of the finite overlap matrix
+by continuity of the covariance square root and the uniform second
+moment bound. The replacement of $\kappa(Nr/(N+1))$ by $\kappa(r)$
+is uniform by compactness. Take $N$ to infinity and then $m$ to
+infinity as in \cite[Appendix~B.4]{AL}.
+
+Explicitly, if $G$ directs the predecessor, write $Y(v)$ for the
+centered Gaussian field of covariance $\kappa(v\cdot w)$. Each
+sampled vector carries an additional independent Gaussian of variance
+$\kappa(1)-\kappa(\|v\|^2)$, supplying the finite array's diagonal.
+Integrating out this noise yields
+\[
+ \widehat G(dv)\ \propto\
+ e^{(\kappa(1)-\kappa(\|v\|^2))/2}\cosh(h+Y(v))\,G(dv),
+ \qquad M(v)=\tanh(h+Y(v)).
+\]
+Thus $G$ and $\widehat G$ are mutually absolutely continuous, and
+the added spins have independent signs of means $M(v)$ given the
+vectors and field. The Gaussian integration by parts of
+\cite[Lemma~4.3]{AL} now concerns $Y$ alone. Lemmas 4.4 and 4.5
+there concern the geometry of samples and the limiting Gaussian
+field, so they apply to this representation.
+
+\paragraph{Order of the limits.}
+Use a fixed tuple $t$ of distinct labels, a monomial $Z_t$ in their
+added spins, and a nonnegative continuous overlap cylinder test $T$.
+Let $\chi$ be a continuous cutoff between zero and one positive
+exactly on the open constraint of \cite[(4.19)]{AL}. Relabeling in
+(I3) turns the last-site expectation into the expectation of the
+empirical site average. Bound the integrand on the bad set by
+$2\|T\|_\infty$ and integrate out the extra replicas there. With the
+notation of (I2) this gives
+\[
+ |\mathbb E\langle T_N\chi_N (Z_{t,N}-c)\rangle|
+ \le \delta\,\mathbb E\langle T_N\chi_N\rangle
+                         +2\|T\|_\infty\rho'_N .
+\]
+First take the subsequential limit for these fixed data. The last
+term vanishes and the other terms converge by the joint cavity law.
+Positivity of the resulting two signed measures tested against
+nonnegative continuous cylinders extends the bound to every overlap
+event. Divide by $\chi$ on its positive set to obtain
+$|\mathbb E[Z_t\mid R]-c|\le\delta$ there, where $R$ is the full
+signed overlap array. Only now intersect the probability-one events
+for rational parameters, integer group sizes, tuples, monomials and
+dyadic accuracies, using a common admissible width for each group
+size and accuracy. There is no finite-size sum of errors over these
+tests. If $h\ne0$, Lemma~\ref{lem:field} and continuous cutoffs below
+$q_0$ imply $R_{ij}\ge q_0$ for all distinct labels almost surely.
+This supplies Step 2 of \cite[Proposition~4.6]{AL}.
+
+Steps 3--6 of that proposition are now on the limiting array. The
+selection of nearby labels is measurable from the enlarged overlaps,
+so partitioning by the selected deterministic tuples retains the
+simultaneous bounds. Lemma 4.5 there passes from their spin products
+to the magnetization moments at the reference vectors. Letting the
+radii decrease and then the accuracies tend to zero determines the
+one-point law and the pair law on each fixed equal-radius event,
+by uniqueness of moments on a compact interval. The site identity
+(I7) applied to pairs gives the fixed-point relations (4.17)--(4.18)
+there. This proves the asserted conditional magnetization laws.
+
+\paragraph{From these laws to the array.}
+For $h=0$ and $\mu=\delta_0$ one active even moment in (I4) forces
+the zero array. Otherwise use \cite[Propositions~5.4--5.6 and 6.1]{AL}
+in the following order. The radial calculation of Proposition 5.4
+uses (I4), (I7), the limiting Gaussian integration by parts and the
+one-point law. It restricts squared norms to $Q$ and a deterministic
+countable set above $Q$. Absolute continuity transfers this restriction
+to the predecessor. On each such sphere of positive mass the radial
+factor of the tilt is constant. Proposition 5.5 restricts the
+conditional laws and Gaussian integration by parts to that sphere.
+These are precisely the hypotheses of Proposition 6.1. Its scalar
+and Gaussian field calculation gives (6.6) and, at zero field,
+the triangle relation (6.7). In particular the one-overlap
+marginal on each sphere is $\mu$, since $\kappa$ is strictly
+increasing. Proposition 5.6 excludes every sphere above $Q$ by
+the positive probability of drawing two nearby vectors there.
+On the remaining sphere (6.6) pushes back by $\kappa^{-1}$ to the
+law of $S_{1,n+1}$ given the old signed overlaps, where
+$S_{ij}=|R_{ij}|$ at zero field and $S_{ij}=R_{ij}$ otherwise.
+In particular, at zero field the inverse acts on
+$\kappa(|R_{ij}|)$ in \cite[(6.6)]{AL}. The signed overlaps in the
+conditioning sigma-field are unchanged.
+
+At zero field (6.7) makes every triangle of nonzero overlaps sign
+consistent, with two nonzero incident edges forcing the third.
+Flipping a finite list of replicas independently preserves the
+original finite law by evenness. On each connected component of
+nonzero edges the signs factor through the vertices, and the finite
+flip action is transitive on these patterns. This gives the independent
+fair sign representation of \cite[Lemmas~7.2--7.3]{AL}. Reconstruction
+uses Proposition 7.1 there on squared overlaps at zero field and on
+overlaps otherwise. Products of conditional sample probabilities use
+disjoint blocks of replicas, hence determine the random quenched law
+as in Section 8 there. This identifies every member of $\mathcal C$
+at once, including the predecessor used for the fixed-point conclusion
+of Corollary 1.6 there.
+
+For two temperatures, the limiting two-block array has positive
+semidefinite Gram matrices and separate exchangeability. These are
+the representation hypotheses used in \cite[Lemma~9.5]{AL}. Use
+the common row replacement (I8), retain both normalizers and telescope
+the two inverse powers. The preceding second moment bounds with
+the fields multiplied by their respective temperatures give the same
+$O(m^{-1/2})$ error at fixed counts. The one-temperature identification
+already gives the two squared radii. The cutoff argument for (9.7)
+uses a test on both blocks and the deviation bound on one block,
+and again takes the limit before selecting nearby labels. Thus
+the two-type conditional spin laws hold, with the same limiting
+Gaussian field shared across the two blocks. The identities and
+selection argument in \cite[Sections~9.3--9.5]{AL} now concern
+only these limiting objects and the scalar laws.
+\end{proof}
+\section{Changing the disorder on the scale of one bond per spin}
+\label{sec:refresh}
+
+Write the random Hamiltonian as $H_N(\sigma)=\sum_e a_e X_e s_e(\sigma)$,
+where $e$ is an ordered interaction, $s_e$ is the corresponding spin product,
+and $a_e=b_p N^{-(p-1)/2}$ for an interaction of order $p$.
+In particular
+\[
+ \sum_e a_e^2 s_e(\sigma)s_e(\tau)=N\xi(R(\sigma,\tau)),
+ \qquad \max_e |a_e|=O(N^{-1/2}).
+\]
+We use independent centered variables of variance one with
+\begin{equation}\label{eq:refreshL}
+ N^{-1}\sum_e a_e^2\,{\mathbb E}\big[X_e^2
+ {\bf1}_{\{|a_eX_e|>\epsilon\}}\big]\longrightarrow 0
+ \qquad(\epsilon>0).
+\end{equation}
+For each bond independently, start in its equilibrium law and redraw from
+that law at each point of a rate-one Poisson process. Let $G_N(u)$ be
+the Gibbs measure at physical time $u/N$. The field $h$ stays fixed.
+When the bonds are standard Gaussian we also consider independent stationary
+Ornstein--Uhlenbeck processes with correlation $\exp(-|s-t|)$.
+
+Let $G$ direct the limiting array at time zero, supported on the sphere
+of squared norm $Q$. Use the signed version at zero field. Given $G$,
+take a centered Gaussian field $B$ with covariance
+\[
+ {\mathbb E}[B_u(v) B_w(z)\mid G]=2\min(u,w)\xi(v\cdot z).
+\]
+For instance, take independent Brownian coordinates in an orthonormal
+basis of the Hilbert direct sum of the tensor spaces, and pair them
+with $\sqrt{2}(b_p v^{\otimes p})_p$. Partial sums give a measurable
+version in mean square against $G$ on each bounded time interval.
+Define
+\begin{equation}\label{eq:brownian-tilt}
+  G_u(dv)=\frac{\exp(B_u(v))G(dv)}
+                  {\int\exp(B_u(z))G(dz)}.
+\end{equation}
+For each fixed time the denominator is positive and finite almost surely
+by the Gaussian moment formula.
+
+\begin{theorem}\label{thm:refresh}
+Fix any finite list of times $u_{j,N}\to u_j\in[0,\infty)$.
+Independently sample one configuration at each indicated time given
+the disorder histories, allowing repeated times. The joint law of all
+off-diagonal overlaps converges to that of $(v_i\cdot v_j)_{i<j}$
+for conditionally independent $v_j\sim G_{u_j}$. The random conditional
+law of these overlaps converges in distribution as a probability measure
+to the corresponding law given $G,B$. Both conclusions apply also to
+the Gaussian Ornstein--Uhlenbeck evolution.
+\end{theorem}
+
+\subsection{A comparison that pays only for changed bonds}
+
+For a bounded function of $k$ configurations, its expectation under
+the product of $k$ Gibbs laws, as a function $f$ of the $k$ effective
+couplings of one bond, has derivatives of orders one through three
+bounded by $C_k$ times the supremum norm of the test. Indeed the first
+derivative inserts the centered spin product of the indicated replica.
+Further differentiation inserts another such factor or differentiates
+one of the expectations already present. All spin products are bounded by one.
+
+\begin{lemma}\label{lem:refresh-swap}
+In any such bounded test one can replace the entire collection of bond
+histories at the indicated times, at an $o(1)$ cost in expectation, by
+independent histories of the form
+\[
+  \widetilde X_{e,j}=d_j X_e+Z_{e,j},\qquad
+  d_j=e^{-u_{j,N}/N},\qquad
+  {\mathbb E}Z_{e,i}Z_{e,j}
+  =e^{-|u_{i,N}-u_{j,N}|/N}-d_i d_j .
+\]
+Here the centered Gaussian vectors $Z_e$ are independent of all initial
+variables. The error is uniform over tests bounded by one.
+\end{lemma}
+
+\begin{proof}
+The Gaussian vectors are the innovations of Ornstein--Uhlenbeck
+processes started at time zero. Put $\delta=N^{-1}$. All constants
+below may depend on $k$ and a common upper bound on the times.
+Replace one bond at a time, conditioning on all other histories.
+For this bond set $x=a_e X_e$, $y=x{\bf1}$, $z=a_e Z_e$, and
+$w_j=(d_j-1)x$. Here $\mathbf{1}$ is the $k$-vector of ones. The original and replacement vectors have identical
+first and second moments, including all mixed second moments.
+Subtract from $f$ its quadratic Taylor polynomial at zero, leaving $r$.
+Taylor's theorem and the derivative bounds give
+\[
+ |r(y)|\le C |y|^2\min(1,|y|),\quad
+ \|\nabla r(y)\|\le C|y|\min(1,|y|),\quad
+ \|\nabla^2 r(y)\|\le C\min(1,|y|).
+\]
+Set $L_e={\mathbb E}[x^2\min(1,|x|)]$.
+Condition on the clock of this bond. With probability $1-O(\delta)$
+its vector is $y$. For every clock pattern its entries have the same
+marginal law as $x$. Bounding the norm by $\sqrt{k}$ times the
+largest entry shows that the difference from ${\mathbb E}r(y)$
+is at most $C\delta L_e$ for the original history.
+
+For the replacement, first move from $y$ to $y+w$.
+The gradient bound along this segment gives cost $C\delta L_e$.
+Now add $z$. Its conditional mean is zero, its second moment is
+$O(\delta a_e^2)$, and its absolute third moment is
+$O(\delta^{3/2}|a_e|^3)$. The Hessian bound at $y+w$ and the bounded
+third derivatives give additional cost at most
+\[
+ C\delta a_e^2 {\mathbb E}\min(1,|x|)
+       +C\delta^{3/2}|a_e|^3 \le C'\delta |a_e|^3.
+\]
+Thus the total cost is bounded by $C\delta\sum_e(L_e+|a_e|^3)$.
+For each $\epsilon\in(0,1)$ the first sum after multiplication by
+$\delta$ has limsup at most $\epsilon\xi(1)$ by \eqref{eq:refreshL}.
+The second vanishes by the maximal coefficient bound.
+For an infinite mixture first restrict to finitely many orders.
+At fixed $N$ the Hamiltonians converge in mean square for every spin
+configuration and every listed time. The state space is finite, so
+bounded Gibbs tests converge in expectation, and the bounds pass to the
+limit.
+\end{proof}
+
+\subsection{Removing drift and passing to the array}
+
+\begin{proof}[Proof of Theorem~\ref{thm:refresh}]
+After Lemma~\ref{lem:refresh-swap}, the random parts of the Hamiltonians
+are $d_j H_N+W_{j,N}$, with independent-of-$H_N$ Gaussian innovations
+satisfying
+\[
+ {\mathbb E} W_{i,N}(\sigma)W_{j,N}(\tau)
+  = N\big(e^{-|u_{i,N}-u_{j,N}|/N}-d_i d_j\big)\xi(R(\sigma,\tau)).
+\]
+The coefficient tends to $2\min(u_i,u_j)$. In the Gaussian
+Ornstein--Uhlenbeck case this representation holds exactly.
+
+Replacing $d_j$ by $1$ costs $o(1)$ in expected total variation.
+Indeed let $p_N(s)$ be the expected pressure per spin with random part
+$sH_N+W_{j,N}$. The independent Gaussian term changes this pressure
+by $O(1/N)$ by Jensen's inequality in both directions, using convexity
+of log-sum-exp for the lower bound. Thus $p_N(s)$ tends pointwise
+near $1$ to the Parisi pressure for the mixture $s^2\xi$. To see differentiability at one, first scale only the active orders
+$p\le P$, keeping the higher coefficients fixed. This slice is convex
+as a limit of convex pressures. At the original point all its partial
+derivatives exist by \cite[Lemma~B.1]{AL}. A finite convex function on
+an open set with all partial derivatives at a point is differentiable
+there, since all its subgradients have those coordinates. This proves
+the assertion for a finite mixture and also for the finite slice of
+an infinite one. For $s$ near one the difference between the fully
+scaled pressure and this slice is bounded by
+$|s^2-1|\sum_{p>P} b_p^2/2$ by Lemma~\ref{lem:T-mono} applied to the
+Gaussian pressures and then taking their limits. The two slopes at
+one therefore differ by at most $2\sum_{p>P} b_p^2$ for the fully
+scaled pressure. Send $P$ to infinity.
+Convexity now gives $p_N'(1)-p_N'(d_j)=o(1)$ by bounding both
+derivatives between secants at fixed distances from $1$, then sending
+those distances to zero. The expected symmetrized relative entropy is
+exactly $N(1-d_j)(p_N'(1)-p_N'(d_j))=o(1)$. Apply Pinsker's inequality.
+
+It remains to tilt samples from $G_N(0)$ by the independent fields
+$W_{j,N}$. Here are details on the normalization. For each $j$ draw
+a separate pool of $m$ independent samples from $G_N(0)$ and select one
+with probability proportional to its exponential weight. Given the
+environment and fields, for any test $f$ of one sample bounded by one,
+write $A,D$ for its weighted integral and the integral of the weight,
+and $A_m,D_m$ for the sample averages. Then
+\[
+ \left|A_m/D_m-A/D\right|
+ \le (|A_m-A|+|D_m-D|)/D .
+\]
+The conditional mean of the right hand side is bounded by
+$2m^{-1/2} G_N(0)(e^{2W_{j,N}})^{1/2}/D$.
+Since $D^{-2}\le G_N(0)(e^{-2W_{j,N}})$, Cauchy--Schwarz and the
+uniform variance bound give an averaged error $O(m^{-1/2})$.
+The same estimate works with other independent pools held fixed,
+so the total error is $O_k(m^{-1/2})$.
+
+For fixed $m$, conditional on the sampled configurations the Gaussian
+weights are specified by their covariance matrix, a continuous function
+of the overlap array including the fixed diagonal $1$. Thus the weighted
+test for continuous overlap observables converges by the static array
+theorem and continuity of the positive semidefinite square root.
+In the limit each sampled vector has field $B_{u_j}(v)$ plus an
+independent centered Gaussian of variance
+$2u_j(\xi(1)-\xi(Q))$, one independent noise per pool entry, including
+entries which sample the same atom. This exactly supplies the missing
+diagonal. Letting $m$ tend to infinity integrates out this noise and
+multiplies numerator and denominator by the same constant. The preceding
+ratio bound applies also to the limit pools. This proves the averaged
+claim. To get the random conditional law, take products of tests on
+independent groups at the same listed times. Their expectations are
+all mixed moments of the conditional integrals. These determine the law
+of a random probability measure on the compact overlap cube.
+\end{proof}
+\section{Decay of overlap under Gaussian reweighting}
+\label{sec:rpc-rates}
+
+We determine the large-time behavior of the limiting process in
+Theorem~\ref{thm:refresh}. The distinction between typical and averaged
+probabilities matters even when there is just one branching level.
+Throughout this section time tends to infinity \emph{in the cascade}.
+The calculation does not require a bound on the speed of convergence of
+finite systems.
+
+Let $\mu$ be any probability law on $[0,1]$, with
+$q_-=\min\operatorname{supp}\mu$, $Q=\max\operatorname{supp}\mu$ and
+$F(s)=\mu([0,s])$. Let $G$ direct the nonnegative Ruelle probability
+cascade with law $\mu$, and write $R(v,w)=v\cdot w$. Its support is on
+the sphere of squared radius $Q$ by the argument in
+\cite[Proposition~7.1]{AL}. At zero field the signed directing law
+is obtained by adjoining an independent uniform sign to each draw.
+The even covariance gives identical field values at opposite vectors,
+so the following calculation applies to absolute overlaps. Given $G$, let $B_u$ be a centered
+Gaussian field with covariance $2u\xi(R(v,w))$. Set
+\[
+ G_u(dw)=\frac{e^{B_u(w)}G(dw)}{\int e^{B_u(v)}G(dv)},\qquad
+ P_u(a)=(G\otimes G_u)\{(v,w): R(v,w)\ge a\}.
+\]
+Thus $P_u(a)$ already averages the two independent draws conditional on
+the cascade and the field. The expectation below also averages these
+two sources of randomness.
+
+\begin{theorem}\label{thm:rpc-rates}
+Suppose $0<\mu([a,Q])<1$. Let $b=\min\operatorname{supp}(\mu|_{[a,Q]})$.
+We take the support after restriction so that a point reached only
+from the left and having no atom does not count. Put
+\[
+ I_1(b)=\int_{q_-}^b F(s)\,d\xi(s),\qquad
+ I_2(b)=\int_{q_-}^b F(s)^2\,d\xi(s).
+\]
+With $\Phi$ the standard normal distribution function, for every $u\ge0$,
+\begin{equation}\label{eq:rpc-tail-bound}
+ \mathbb E P_u(a)\le 2\Phi\big(-\sqrt{u I_2(b)/2}\big)
+                   \le e^{-u I_2(b)/4}.
+\end{equation}
+As $u\to\infty$,
+\begin{align}
+ -u^{-1}\log P_u(a)&\longrightarrow \tfrac12 I_1(b)
+      \quad\text{in probability and in every finite }L^r,\quad r\ge1,
+       \label{eq:rpc-typical}\\
+ -u^{-1}\log\mathbb E[P_u(a)^p]&\longrightarrow
+       \tfrac14\int_{q_-}^b F(s)\min\{F(s),2p\}\,d\xi(s)
+       \qquad(p>0). \label{eq:rpc-spectrum}
+\end{align}
+In particular the averaged exponent is $I_2(b)/4$. If $\mu([a,Q])$
+is zero or one then $P_u(a)$ equals that constant almost surely.
+For strictly increasing $\xi$, the overlap of the two draws converges
+in probability to $q_-$.
+\end{theorem}
+
+\begin{proof}
+Equivalence of $G_u$ and $G$ gives the two constant cases. In the
+nontrivial case $b>q_-$ and the event may be cut at $b$ instead of $a$.
+The last conclusion follows from \eqref{eq:rpc-tail-bound} by taking
+cuts above $q_-$, since $F(s)>0$ there. We prove the estimates first
+for a finite hierarchy.
+
+\paragraph{The coupled trees.}
+Write $q_0<\cdots<q_d$ for the support, $q_0=q_-$, and let $q_l=b$.
+Use the construction in \cite[Section~7.1]{AL}. At level $j=1,\ldots,d$,
+each parent independently has a Poisson process of edge weights $x>0$
+with intensity $m_j x^{-1-m_j}\,dx$, where
+\[
+ m_j=F(q_{j-1}),\quad
+ 0<m_1<\cdots<m_d<1,\qquad
+ v_j=2\big(\xi(q_j)-\xi(q_{j-1})\big).
+\]
+Attach independent standard normal marks $z$ to these edges.
+For each edge use the two weights
+\[
+ x^{(0)}=x,\qquad x^{(1)}=x\exp\{\sqrt{uv_j}\,z-m_j u v_j/2\}.
+\]
+Products along paths, normalized at the leaves, give $G$ and $G_u$.
+The deterministic corrections and the common Gaussian at the root
+cancel upon normalization.
+
+Changing variables from $x$ to $x^{(1)}$ preserves the Poisson intensity
+and changes the mark law to $N(m_j\sqrt{uv_j},1)$, independently of the
+new point. This is the marked Poisson displacement of
+\cite[Lemma~2.7]{AA}. Reordering children with their independent subtrees
+does not change the law of those subtrees. Hence each marginal tree has
+the original law. Given either weight tree in its own ordering, its
+corresponding marks are independent with the indicated marginal laws.
+
+Along a draw from tree $i$ consider the statistic
+$\sum_{j\le l}m_j\sqrt{v_j}\,z_j$. It has variance
+$D=\sum_{j\le l}m_j^2 v_j=2I_2(b)$ and mean $i\sqrt{u}\,D$.
+If the two draws coincide down to level $l$, the statistics agree.
+At least one then lies on the opposite side of the midpoint of the
+means from its own mean. A union bound proves
+\eqref{eq:rpc-tail-bound}, using $2\Phi(-x)\le e^{-x^2/2}$ for $x\ge0$.
+The case $D=0$ is immediate.
+
+\paragraph{Products below a shared prefix.}
+At a vertex just before level $j$, let $Z_j^i$ be its total descendant
+mass in tree $i$ using only edges at levels $j,\ldots,d$.
+Set $Z_{d+1}^i=1$. With a subscript $e$ for the child of an edge $e$,
+put
+\[
+ Y_{l+1}=Z_{l+1}^0 Z_{l+1}^1,\qquad
+ Y_j=\sum_e x_e^{(0)} x_e^{(1)}Y_{j+1,e}\quad(j\le l).
+\]
+These quantities depend on $u$. The shared-prefix probability is
+$P_u(a)=Y_1/(Z_1^0 Z_1^1)$. Define
+\[
+ c_j=\tfrac14\sum_{k=j}^l m_k v_k,\qquad c_{l+1}=0,\qquad
+ \widetilde Y_j=e^{u c_j}Y_j .
+\]
+For $j\le l$, the recursion for $\widetilde Y_j$ replaces the product
+of weights by the square of
+\[
+ x\exp\{\sqrt{uv_j}\,z/2-m_j u v_j/8\}.
+\]
+This half displacement also preserves the original intensity.
+Squaring the points gives intensity $\alpha_j y^{-1-\alpha_j}\,dy$
+with $\alpha_j=m_j/2$.
+
+Recall that a sum of points of intensity $\alpha y^{-1-\alpha}\,dy$,
+$0<\alpha<1$, independently multiplied by positive marks $M$, has
+Laplace transform
+$\exp\{-\Gamma(1-\alpha)\mathbb E[M^\alpha]\lambda^\alpha\}$
+at $\lambda\ge0$, by the Poisson exponential formula.
+When $0<\mathbb E[M^\alpha]<\infty$ its negative moments of all
+orders and positive moments of orders less than $\alpha$ are finite,
+by integrating the transform and its difference from one.
+It follows by backward induction that each $Z_j^i$, $j\le d$, has a
+positive stable law of index $m_j$ independent of $u$.
+Moreover $\mathbb E[(Z_{l+1}^0Z_{l+1}^1)^{\alpha_l}]$ is bounded
+above by Cauchy--Schwarz and below by a positive constant uniformly
+in $u$. For the latter, choose a fixed lower quantile exceeded by each
+factor with probability at least $3/4$. Consequently $\widetilde Y_j$
+for $j\le l$ has a positive stable law of index $\alpha_j$ with scale
+bounded above and away from zero uniformly in $u$. This uses
+$\alpha_j<\alpha_{j+1}$ at each successive step. Thus
+$\log P_u(a)+u c_1$ is tight, yielding \eqref{eq:rpc-typical} in
+probability for a finite hierarchy.
+
+\paragraph{The positive moments.}
+First take $0<p\le1$ with $p\ne\alpha_j$ for all $j\le l$.
+Let $h$ count the indices $j\le l$ with $\alpha_j<p$ and write
+\[
+ A_h=\tfrac18\sum_{j=1}^h m_j^2 v_j .
+\]
+We show that the exponential rate is $A_h+p c_{h+1}$.
+If $h=0$, the upper bound on the moment follows directly by
+H\"older's inequality from the uniform moments of $\widetilde Y_1$
+of order strictly between $p$ and $\alpha_1$ and the negative moments
+of the denominators.
+
+Suppose now $h\ge1$. Split $Y_1$ into contributions of prefixes of
+length $h$ and use $(\sum a_i)^p\le\sum a_i^p$ for $a_i\ge0$.
+Integrate the resulting sum by inserting a distinguished branch down
+to level $h$ with the marked Poisson intensities. At each visited
+vertex the other children retain their original law. This is the
+Poisson summation identity
+\[
+ \mathbb E\sum_{x\in\Pi} f(x,\Pi\setminus\{x\})
+   =\int \mathbb E f(x,\Pi)\,\lambda(dx)
+\]
+for intensity $\lambda$ and nonnegative $f$, applied successively
+with the independent subtrees as marks. The identity follows by
+conditioning on the count in finite intensity sets, leaving the outside
+process independent, and exhausting the space.
+
+Write $T_j$ for the product of the two total masses from siblings of
+the distinguished edge at level $j$, measured from its parent. Put
+$T_{h+1}=Z_{h+1}^0Z_{h+1}^1$ at the terminal vertex of this branch.
+Let $w_j=x_j^{(0)}x_j^{(1)}$ be the products on the branch. For each
+$1\le j\le h+1$ the denominator $Z_1^0Z_1^1$ is at least
+$T_j\prod_{i<j}w_i$, by retaining those descendants in both factors.
+Thus the normalized contribution is at most
+\[
+ Y_{h+1}
+    \min\left\{T_{h+1}^{-1},
+          \min_{1\le j\le h}\frac{\prod_{i=j}^h w_i}{T_j}\right\}.
+\]
+By the half displacement the measure of $w_j$ is
+$e^{-u m_j^2v_j/8}\alpha_j w_j^{-1-\alpha_j}\,dw_j$.
+Condition on the remaining variables, which are independent of the
+inserted edge weights and marks. Put $\alpha_0=0$,
+$d_j=\alpha_j-\alpha_{j-1}>0$ and
+$y_j=\log\big((T_{h+1}/T_j)\prod_{i=j}^h w_i\big)$.
+The change from $\log w$ to $y$ has determinant one. The resulting
+upper bound on the moment is
+\begin{equation}\label{eq:rpc-branch-bound}
+ C_p e^{-uA_h}
+ \mathbb E\left[
+     Y_{h+1}^p T_{h+1}^{\alpha_h-p}
+          \prod_{j=1}^h T_j^{-d_j}\right],
+ \qquad
+ C_p=\Big(\prod_{j=1}^h\alpha_j\Big)
+ \int_{\mathbb R^h}
+ e^{p\min(0,y_1,\ldots,y_h)-\sum_j d_j y_j}\,dy .
+\end{equation}
+The integral is finite. Writing the first exponential factor as
+$\int_{-\infty}^0 p e^{ps}\mathbf 1_{\{\min_j y_j\ge s\}}\,ds$
+leaves a constant multiple of $\int_{-\infty}^0 e^{(p-\alpha_h)s}\,ds$.
+All sibling products have uniformly bounded negative moments.
+If $h<l$, use $p<\alpha_{h+1}$ and H\"older's inequality as before
+to bound \eqref{eq:rpc-branch-bound} by a constant times
+$e^{-u(A_h+p c_{h+1})}$. If $h=l$, the terminal factor simplifies
+to $T_{l+1}^{\alpha_l}$ and is independent of the sibling products.
+Its expectation is uniformly bounded as shown above.
+
+For a lower bound follow the largest original edge at each of the first
+$h$ levels and require each selected $x_j$ to belong to $[1,2]$.
+This event has fixed positive probability. Require also
+\[
+ \left|z_j-m_j\sqrt{u v_j}/2\right|\le1 \qquad(1\le j\le h).
+\]
+The independent marks pay probability $\exp\{-u A_h+o(u)\}$, and
+both versions of each selected edge then have logarithms of size
+$O(1+\sqrt u)$. Conditional on these selected points, the sibling
+processes are truncated above at the original selected weight.
+Their masses in either tree are stochastically bounded by the
+corresponding untruncated masses, by adding the missing points with
+independent marks. With conditional probability bounded away from zero
+all these masses and both terminal masses are at most a fixed constant,
+and $\widetilde Y_{h+1}$ is at least a fixed positive constant.
+This follows by a union bound, using the lower-tail control proved
+above, including the product case $h=l$. The two denominators are
+then at most $\exp\{O(1+\sqrt u)\}$ by splitting at the first departure
+from the selected branch. The numerator contribution down this branch
+is at least $\exp\{-u c_{h+1}-O(1+\sqrt u)\}$. This proves the desired
+lower bound, with the empty branch allowed if $h=0$.
+
+The formula $A_h+p c_{h+1}$ equals the right side of
+\eqref{eq:rpc-spectrum}. Monotonicity of the moments in $p$ and
+continuity of this formula give the missing equality cases. For $p>1$
+the upper bound follows from $P_u(a)^p\le P_u(a)$, and the same lower
+bound with $h=l$ still applies.
+
+\paragraph{Continuous hierarchies.}
+We include the approximation argument because weak convergence at a
+fixed time alone does not transfer an exponential rate. Take a
+nondecreasing finite-valued rounding $\rho$ on $[q_-,Q]$ with
+$\|\rho-\mathrm{id}\|_\infty\le\varepsilon$, preserving the cut at $b$.
+Use intervals starting at $q_-$ and $b$ on their respective sides,
+rounding to the left endpoint, including a separate final singleton
+if $b=Q$. Choose the last cell so that $\rho(Q)$ is in the support
+of $\rho_*\mu$. The first occupied level at or above $b$ is $b$.
+The rounded overlap array has precisely the finite cascade law with
+measure $\rho_*\mu$. Indeed the Ghirlanda--Guerra identities push
+forward under $\rho$, and the rounded array with diagonal $\rho(Q)$ is
+positive semidefinite, being a nonnegative combination of matrices of
+equivalence relations from ultrametric cuts. Apply
+\cite[Proposition~7.1]{AL}. Here one may use bounded measurable tests
+in the identities, by equality of the corresponding finite measures.
+
+Keep $G$ and $f(w)=G\{v:R(v,w)\ge b\}$ fixed and replace the covariance
+kernel $K=2\xi(R)$ by $K'=2\xi(\rho(R))$, including on the diagonal.
+The new probability $P'_u$ is the ratio of integrals with numerator
+weight $f$ and the new field. It has the rounded cascade law just
+described. To see this, approximate both integrals by empirical means
+on an independent sample from $G$. The values of $f$ at the sampled
+points are almost sure limits of frequencies seen against a further
+independent sample. Thus the joint law is determined by the rounded
+overlap array and its specified diagonal. The same argument at $u=0$
+shows $P_0(a)>0$ almost surely, since a finite cascade has positive
+shared-prefix probability. All these fields may be realized measurably
+for $G$-almost every index. For a step kernel each positive-mass
+equivalence class uses one normal variable, and the countably many
+such classes exhaust the mass at each cut used in the rounding.
+Indeed, for each cut there is positive probability of sharing the class
+of the first draw. The probability that none of the next $n$ samples
+shares it is $\prod_{j=1}^n(1-\theta/j)$ by the Ghirlanda--Guerra
+identities, with $\theta>0$ the two-draw sharing probability.
+This tends to zero, also for a cut at an atom at $Q$.
+Classes may be enumerated in order of discovery by auxiliary samples.
+For $K$ one can use the Gaussian series on the direct sum of tensor
+powers given by the power series of $2\xi$, converging in mean square
+under the product of the sampling and Gaussian laws.
+
+Write $\delta=\|K-K'\|_\infty$, which tends to zero with $\varepsilon$.
+For $u\ge1$, $p>0$ and bounded smooth $\varphi$ with bounded first two
+derivatives we have
+\begin{align}
+ \left|\log\mathbb E[P_u(a)^p]-\log\mathbb E[(P'_u)^p]\right|
+    &\le 2p(1+p)u\delta, \label{eq:rpc-compare}\\
+ \left|\mathbb E\varphi(u^{-1}\log P_u(a))
+          -\mathbb E\varphi(u^{-1}\log P'_u)\right|
+    &\le 2\delta(\|\varphi'\|_\infty+u^{-1}\|\varphi''\|_\infty).
+       \label{eq:rpc-compare-law}
+\end{align}
+Indeed, on a finite empirical sample replace $f$ by $f+\eta$ for
+$\eta>0$ and let $L$ be the logarithm of the ratio as a function of
+the Gaussian coordinates. Its gradient is a difference of probability
+vectors and its Hessian a difference of matrices
+$\operatorname{diag}(w)-ww^{\mathsf T}$ for probability vectors $w$.
+Their entrywise absolute sums are at most $2$ and $4$, respectively.
+Interpolate the covariance linearly from $uK$ to $uK'$.
+By Gaussian integration by parts the derivative of an expectation is
+half the contraction of $u(K'-K)$ with the expected Hessian.
+For $e^{pL}$ the Hessian has entrywise absolute sum at most
+$4p(1+p)e^{pL}$. For $\varphi(L/u)$ the corresponding bound is
+$4\|\varphi'\|_\infty/u+4\|\varphi''\|_\infty/u^2$.
+Integrate and then take the empirical size to infinity and $\eta$ to
+zero by bounded convergence. This proves both estimates, with the
+first also valid for all $u\ge0$.
+
+The distribution functions of the rounded measures converge at all
+continuity points of $F$. Since $d\xi$ is atomless, the rate integrals
+converge. At fixed $u$, \eqref{eq:rpc-compare} transfers
+\eqref{eq:rpc-tail-bound}. For the two asymptotic claims first let $u$
+grow at fixed rounding and then let the mesh go to zero, using
+\eqref{eq:rpc-compare} after division by $u$ and
+\eqref{eq:rpc-compare-law} for smooth tests. The latter gives convergence
+in law to a constant and hence convergence in probability.
+
+Finally $-\log P_0(a)$ has moments of all orders. Indeed its law is that
+of $-\log(\sum_i w_i^2)$ for the cluster masses at the cut in a finite
+cascade, or equivalently the two-level overlap law obtained by rounding
+to just two values. This sum is at least the square of the largest
+normalized Poisson point in that one-branching-level construction.
+The total has stable law and the largest unnormalized point has
+distribution function $\exp(-x^{-m})$ on $x>0$ with $m=\mu([0,b))$.
+Both logarithms have all finite moments. For any random probability
+measure $\nu$ determined by $G$, the positive tail of
+$\log\int e^{B_u}\,d\nu$ above $u\xi(Q)+s$ is at most $e^{-s}$
+for $s>0$ by Markov's inequality. Its negative part is bounded by that of
+$\int B_u\,d\nu$, conditionally centered Gaussian of variance at most
+$2u\xi(Q)$. Apply these bounds with $\nu=G$ and
+$\nu=fG/P_0(a)$ to obtain uniform moment bounds of every finite order
+for $u^{-1}\log P_u(a)$ when $u\ge1$. This proves the $L^r$ assertion.
+\end{proof}
+\section{A universal law at the lower end of the crossover}
+\label{sec:bottom}
+
+The preceding exponential rates concern fixed cuts. In zero-field SK
+the overlap itself has an algebraic scale. We identify its limiting
+distribution, including the effect of conditioning on the disorder.
+Here we first take the thermodynamic limit as in
+Theorem~\ref{thm:refresh} and only then send $u$ to infinity.
+
+For $L>0$ consider a cascade with uniform overlap distribution on
+$[0,L]$ (rescale the inner products of a cascade on $[0,1]$).
+Tilt it by the exponential of a centered Gaussian field with covariance
+$L^2 r^2$ at overlap $r$. Write $T_L(x)$ for the averaged probability
+that one draw before and one after this tilt have overlap at least $x$.
+The draws are independent given the cascade and the field.
+
+\begin{theorem}\label{thm:bottom}
+There is a positive random variable $D$ with a continuous distribution
+characterized by
+\begin{equation}\label{eq:bottom-tail}
+  \left|\Pr(D\ge x)-T_L(x)\right|\le 2x/L
+         \qquad (0<x<L).
+\end{equation}
+Its survival function is at most $2\Phi(-x^2/\sqrt{8})$ for $x>0$.
+More precisely,
+\begin{equation}\label{eq:quartic}
+       \lim_{x\to\infty} x^{-4}\log\Pr(D\ge x)=-1/16 .
+\end{equation}
+In zero-field SK at $\beta>1$ put
+\[
+  c=\lim_{s\downarrow0}\frac{\mu([0,s])}{s},\qquad
+  d_u=(\beta c)^{1/2}u^{1/4}.
+\]
+For $v,w$ drawn from $G,G_u$ as in \eqref{eq:brownian-tilt},
+\[
+ d_u |v\cdot w|\ \Longrightarrow\ D,\qquad
+ d_u^p\,{\mathbb E}|v\cdot w|^p\ \longrightarrow\ {\mathbb E}D^p
+ \quad (p>0).
+\]
+The conditional probability measure of $d_u |v\cdot w|$ given
+$G,B$ converges in distribution to the random measure $\delta_D$.
+In particular $A(u)={\mathbb E}|v\cdot w|^2$ satisfies
+$\sqrt{u}\,A(u)\to{\mathbb E}D^2/(\beta c)\in(0,\infty)$.
+\end{theorem}
+
+We use the input $0<c<\infty$ from \cite[Lemma~5.8]{PE},
+in the normalization $T=\beta^2$. Only this initial slope and the
+quadratic covariance enter the proof. The same conclusions hold for
+any cascade with that slope and $\xi(r)=\beta^2 r^2/2$.
+
+\begin{lemma}\label{lem:coarsen}
+Let the overlap law be $\mu$ with distribution function $F$ and
+let $0<a<B$ with $0<m=F(B)<1$. Let $T(a)$ denote the probability
+of sharing the path to $a$ in the original and tilted cascade, averaged
+over everything, with continuous field covariance $K(r)=2u\xi(r)$.
+Replace $\mu$ by $\mu(\cdot\mid[0,B])$ and $K$ by $m^2 K$.
+If the resulting probability is $\widehat T(a)$, then
+\[
+             0\le T(a)-\widehat T(a)\le 2F(a-)/m .
+\]
+\end{lemma}
+
+\begin{proof}
+First use a finite hierarchy as in Theorem~\ref{thm:rpc-rates}.
+Keep the tree through the last level with overlap at most $B$,
+including its original weights and Gaussian marks. Explicitly, if
+$q_l\le B<q_{l+1}$, keep the vertex at depth $l$ and its ancestors.
+The edge into that vertex, when $l>0$, has exponent $F(q_{l-1})$.
+The outgoing edges have exponent $F(q_l)=m$ and are discarded. Write $w_i^j$
+for the product of weights on retained path $i$ in tree $j=0,1$.
+The remaining mass $Z_i^j$ below that path in each tree has a
+positive stable law with index $m$, since $m$ is the exponent of
+the first discarded level. Conditional on the retained tree the
+pairs $(Z_i^0,Z_i^1)$ are independent over $i$. Their two entries
+can be dependent.
+
+Given the retained tree, the marginal chance of choosing path $i$
+in tree $j$ equals
+\[
+  {\mathbb E}\left[\frac{w_i^j Z_i^j}{\sum_k w_k^j Z_k^j}
+                  \,\bigg|\,\text{retained tree}\right]
+       =\frac{(w_i^j)^m}{\sum_k(w_k^j)^m}.
+\]
+For finitely many terms, insert $1/y=\int_0^\infty e^{-ty}\,dt$
+and differentiate the stable Laplace transforms
+$\exp(-C (tw_k^j)^m)$. Exhaustion gives the countable version.
+The powered sums are finite since all retained branching exponents
+are strictly below $m$. This also covers a single retained root.
+
+Take a fresh pair of paths, conditionally independent of each other
+and of the actual pair given the retained tree, with the displayed
+marginals. These fresh paths give exactly the modified experiment.
+Indeed raising a Poisson weight to $m$ divides its exponent by $m$,
+and raising the tilt to $m$ multiplies its covariance by $m^2$.
+The deterministic correction at a level with old exponent $z$
+becomes the correction for exponent $z/m$ and variance multiplied
+by $m^2$. The retained overlap law is therefore the restriction
+to $[0,B]$ divided by $m$.
+In each of the two trees the actual and fresh choices, independent
+conditional on the retained tree, split before reaching $a$ with
+averaged probability $F(a-)/m$. This uses invariance under displacement
+for the tilted marginal. If neither split occurs, the two cross tests
+agree by the equivalence relation of sharing a prefix. The union bound
+proves the claim.
+
+For the sign of the difference, condition on the retained tree.
+For each retained prefix the pair of remaining masses is a sum of
+positive two-dimensional jumps from the first discarded Poisson
+process marked with the independent descendant trees. Therefore
+bounded continuous increasing functions of the two respective
+coordinates have nonnegative covariance. To verify this directly,
+approximate the two nonnegative jump sizes from below by nonnegative
+simple functions on a common finite partition of a finite-intensity
+set, exhausting the space. Both sums are then increasing functions of
+independent Poisson counts. The covariance inequality follows by
+conditioning on one count at a time, using the one-variable inequality
+obtained by taking an independent copy. Pass to the limit by bounded
+convergence.
+
+Fix one cluster at the cut $a$. In each tree its normalized share
+is increasing in each mass inside this cluster and decreasing in
+each outside. Thus the two shares have nonnegative conditional
+covariance, by the same conditioning argument over independent pairs
+(the inequality for two decreasing functions follows by negation).
+One can first take finitely many retained paths, then exhaust them
+using almost sure finiteness and positivity of the sums. Summing the
+product expectations over clusters proves $T(a)\ge\widehat T(a)$,
+since the fresh draws use the conditional marginal shares.
+
+For a general measure use finite nondecreasing roundings of vanishing
+mesh that respect the three intervals $[0,a)$, $[a,B]$, $(B,Q]$.
+The top value on each nonempty part can be taken to be a value of
+positive rounded mass, ignoring null parts. The rounded ordinary
+replica array has the corresponding cascade law by the argument
+in the proof of Theorem~\ref{thm:rpc-rates}. The restriction and
+rounding commute and the cut events on the original array are
+unchanged. At fixed $u$, covariance convergence implies convergence of
+the tilted probabilities, by \eqref{eq:rpc-compare} with $p=1$
+on each of the two base laws, with constant events handled directly.
+This proves the bound even at atoms.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bottom}]
+Use absolute overlaps throughout, which leaves the even field unchanged.
+Fix $0<x<L$, and set $a=x/d_u$, $B=L/d_u$. The conditional law
+in Lemma~\ref{lem:coarsen}, rescaled by $d_u$, has distribution
+function $F(r/d_u)/F(L/d_u)$ for $0\le r\le L$. This converges uniformly to
+$r/L$ on $[0,L]$ by the initial slope at zero. The highest rescaled support point
+therefore tends to $L$. For $m=F(L/d_u)$ the new covariance is
+\[
+              \frac{m^2 u\beta^2}{d_u^2}r^2
+                         \ \longrightarrow\ L^2r^2 .
+\]
+The corresponding probability tends to $T_L(x)$. Indeed convergence
+of the base arrays follows from continuity of the cascade law in its
+overlap marginal \cite[Section~7.1]{AL}. For a finite pool the Gaussian
+covariance matrices converge jointly with the overlaps. The limiting
+base pair has no atom at $x$, and the same holds after a tilt by an
+almost surely positive density. The empirical ratio argument of
+Theorem~\ref{thm:refresh} with bounded variances passes to the full
+measures. Since $F(a-)\sim ca$ as well, this proves
+\[
+ \limsup_{u\to\infty}
+ \left|\Pr(d_u|v\cdot w|\ge x)-T_L(x)\right|\le 2x/L .
+\]
+Each $T_L$ is continuous, by equivalence of the tilted and untilted
+measures. The displayed bound makes these functions uniformly Cauchy
+on compact intervals as $L\to\infty$, with value one at zero.
+Their limit vanishes at infinity by \eqref{eq:rpc-tail-bound}:
+rescaling the uniform experiment to $[0,1]$ puts it in the setting
+of that theorem. In the original coordinates $F(r)=r/L$ and $2\xi(r)=L^2r^2$, so that
+$I_2(x)=x^4/4$. For $x<L'<L$ the same lemma applied to the uniform experiment with
+cutoff $L'$ gives $T_L(x)\ge T_{L'}(x)$, since
+$(L'/L)^2L^2r^2=(L')^2r^2$. In particular the limit dominates
+$T_{2x}(x)$. The latter is the experiment on $[0,1]$ with uniform
+law, $\xi(r)=r^2/2$, time $(2x)^4$ and cut $1/2$ after rescaling.
+Its log probability divided by $x^4$ tends to
+$-16\int_0^{1/2}r^3\,dr/4=-1/16$ by
+\eqref{eq:rpc-spectrum} at $p=1$. The upper bound from the normal
+tail matches, proving \eqref{eq:quartic}.
+This proves existence and uniqueness in
+\eqref{eq:bottom-tail} and the claimed weak convergence.
+Moreover $F(r)\ge c_0r$ on $[0,Q]$ for some $c_0>0$ by its initial
+slope and monotonicity. Applying \eqref{eq:rpc-tail-bound} to the
+original experiment gives an upper bound $\exp(-c_1x^4)$ for the
+rescaled tail, with $c_1>0$ independent of $u$. This yields all
+positive moment limits.
+
+Finally take two independent cross draws given $G,B$. Their threshold
+indicators at $x$ can differ only if the two draws within at least one
+of the trees split before $x/d_u$. Each tree has the original
+one-time overlap law. Finite displacement gives that equality on every
+finite hierarchy, and the fixed-pool convergence followed by the
+empirical approximation passes the equality to the continuous hierarchy. Thus the disagreement probability is at most
+$2F((x/d_u)-)\to0$. Any fixed finite collection of such rescaled cross
+draws is tight and every subsequential limit is supported on the
+diagonal, by testing all positive rational thresholds and using
+continuity of the limiting marginal. Products of bounded continuous
+test functions therefore have the limiting expectations of the same
+products at a single $D$. This proves the random-measure assertion:
+the conditional laws are tight in distribution by tightness of their
+means (use Markov's inequality on a sequence of increasing compact
+sets), and these products determine every subsequential limit.
+\end{proof}
+\section{The threshold and a consequence for sampling}
+\label{sec:threshold}
+
+Assume that $0$ belongs to the support of the Parisi measure $\mu$
+and that $A(0)=\int q^2\,d\mu(q)>0$. This includes zero-field SK at
+every fixed $\beta>1$ by \cite[Theorem~1.1]{Lop} and
+\cite[Corollary 9.2 and its proof]{AL}.
+For physical time $s$ write $C_N(s)$ for the expected squared overlap
+between independent samples at times $0$ and $s$ given the disorder.
+Define
+\[
+ A(u)={\mathbb E}\iint (v\cdot w)^2 G(dv)G_u(dw).
+\]
+
+\begin{theorem}\label{thm:threshold}
+For either evolution in Theorem~\ref{thm:refresh},
+$C_N(s_N)\to A(u)$ if $Ns_N\to u<\infty$, and $C_N(s_N)\to0$
+if $Ns_N\to\infty$. The function $A$ decreases strictly from $A(0)$
+to zero. There is a finite positive measure $\nu$ on $(0,\infty)$
+of mass $A(0)$ such that
+\[
+                    A(u)=\int e^{-ux}\,d\nu(x).
+\]
+For the refresh process $\nu$ is the weak limit of the averaged
+squared spectral weights of the pair correlations with interaction
+degree divided by $N$. The corresponding statement for Gaussian
+Ornstein--Uhlenbeck evolution uses total Hermite degree.
+\end{theorem}
+
+\begin{proof}
+The finite-time limit follows from Theorem~\ref{thm:refresh}. Let
+$f_{ij}(X)=G_N(0)(\sigma_i\sigma_j)$, and let $P_s$ be the stationary
+transition operator on the disorder. Conditional independence gives
+\[
+ C_N(s)=N^{-2}\sum_{i,j=1}^N
+                 \langle f_{ij},P_s f_{ij}\rangle_{L^2}.
+\]
+For refresh, decompose each function in the orthogonal product
+decomposition according to the set of coordinates carrying a mean-zero
+factor. On a summand involving $k$ coordinates the eigenvalue is
+$e^{-ks}$. Indeed one refresh in this set kills the mean, and finite
+products are dense even for countably many coordinates. For Gaussian
+Ornstein--Uhlenbeck noise the same eigenvalue holds on degree-$k$
+Hermite polynomials by the Gaussian generating function. Writing
+$\Pi_k$ for the corresponding projection gives
+\[
+ \nu_N=N^{-2}\sum_{i,j=1}^N\sum_{k\ge0}
+          \|\Pi_k f_{ij}\|_2^2 \delta_{k/N},
+ \qquad C_N(u/N)=\int e^{-ux}\,d\nu_N(x).
+\]
+In particular $C_N$ is nonincreasing. The limit $A$ is continuous
+at zero by \eqref{eq:brownian-tilt}, since the exponential weights
+tend to one in mean square against the base measure and the
+normalizing integral has bounded inverse second moment for $u\le1$.
+Subsequences on the compactified half-line have no limiting mass
+at infinity by continuity at zero and convergence of the total masses.
+Uniqueness of the Laplace transform gives weak convergence.
+
+By Theorem~\ref{thm:rpc-rates}, the probability that the absolute
+cross-overlap exceeds any fixed $a>0$ tends to zero as $u\to\infty$.
+Indeed the event at cut $a$ itself has either zero probability
+or a strictly positive decay rate, since $0$ belongs to the support.
+Thus $A(u)\to0$ by boundedness. The limiting measure has no atom at
+zero, giving strict decrease. Finally if $Ns_N\to\infty$, compare
+$C_N(s_N)$ with $C_N(u/N)$ for any fixed $u$ and then send $u$ to
+infinity.
+\end{proof}
+
+\paragraph{Exactly $k$ distinct bonds.}
+Consider the conventional SK Hamiltonian
+$\beta N^{-1/2}\sum_{i<j} X_{ij}\sigma_i\sigma_j$ on
+$M=N(N-1)/2$ independent bonds. Here is the transfer to this convention, with
+$\xi(r)=\beta^2r^2/2$ and \eqref{eq:refreshL} summed over $i<j$.
+The covariance for Gaussian bonds is $N\xi(R)-\beta^2/2$. Adding
+a common independent Gaussian of variance $\beta^2/2$ therefore
+gives the ordered Gaussian model in law. This shift cancels from
+every Gibbs law and has zero effect on expected constrained pressures,
+even with several temperature multipliers. Thus (I1)--(I3) and
+Lemma~\ref{lem:field} apply with $M$ terms of squared coefficient
+$\beta^2/N$ in the comparisons and concentration estimates.
+For (I4), $\sum_{i<j}\sigma_i^1\sigma_i^2\sigma_j^1\sigma_j^2
+=(N^2 R_{12}^2-N)/2$. The diagonal correction cancels between the
+two terms of the variance, giving
+$p_N'(\beta)=\beta(1-\mathbb E\langle R_{12}^2\rangle)/2+o(1)$.
+
+Delete a uniform site from an $N$-site system. Each pair is hit
+with probability $2/N$, yielding the incident estimate by averaging.
+The remaining unordered pairs satisfy the same Lindeberg condition
+since the ratio of squared normalizations tends to one and deleting
+terms can only reduce the tail sum at a fixed cutoff. For (I5) set
+$n=N-1$ and $\beta'=\beta\sqrt{n/N}$. The mean symmetrized entropy
+between the two $n$-site laws is
+$n(\beta-\beta')(p_n'(\beta)-p_n'(\beta'))=o(1)$. Indeed
+the first two factors have bounded product and both derivatives
+converge by convexity and the scalar pressure limit at nearby
+temperatures. The $N-1$ replaced incident terms give the field
+$\beta N^{-1/2}\sum_{i\le n} g_i\sigma_i$, with covariance
+$\beta^2 n R/N$ and no repeated-site term. Thus (I6)--(I8) apply
+with the same limiting common row, including the relabeling identity
+after averaging. The missing constant in the covariance contributes
+only $O(1/N)$ to the innovation covariance at bounded rescaled
+times. This proves the same refresh and spectral conclusions.
+\par
+Refresh a uniformly chosen $k$-subset without replacement.
+If $Nk/M\to u<\infty$, all two-time conclusions of
+Theorem~\ref{thm:refresh} still hold, including convergence in law
+of the conditional measures given the pair of disorders.
+Indeed couple a Bernoulli subset of parameter $k/M$ to the fixed
+subset by taking initial segments of one independent random ordering.
+The former size $K$ is binomial with ${\mathbb E}|K-k|\le\sqrt{k}$.
+Changing the status of one bond from shared to independent costs
+$O_\beta(1/N)$ for each bounded finite-replica test by first-order
+Taylor expansion with bounded second derivatives, using only centering
+and unit variance. The total cost is $o(1)$, and
+$-N\log(1-k/M)\to u$. The same argument applies to products of
+conditional tests. If $Nk/M\to\infty$, the second moment is no larger
+than for independent refresh of probability $k/M$. In the product
+decomposition the probability that all $j$ marked bonds survive is
+$\binom{M-j}{k}/\binom{M}{k}\le(1-k/M)^j$.
+\subsection{Sampling and transport lower bounds from the top overlap}
+\label{sec:rpc-sampling}
+
+Use the metric $d(x,y)=\|x-y\|_2/\sqrt N$ on $\mathbb R^N$ and its
+quadratic Wasserstein distance $W_2$. Let $X$ be the disorder, $X_s$
+its stationary evolution at physical time $s$, and $\pi_X=G_N(0)$
+the corresponding spin law. Write $Q=\max\operatorname{supp}\mu$.
+Under the hypotheses of Theorem~\ref{thm:threshold}, we quantify the
+transport and sampling obstructions of El Alaoui, Montanari and Sellke
+\cite[Theorems~3.4 and 3.7]{EAMS}. We prove the quantitative bounds and total variation conclusions directly, in the regime
+$Q>0$ with vanishing cross-overlap.
+
+\begin{corollary}\label{cor:sampling}
+Let $Ns_N\to\infty$. Denote by $\lambda_X$ a sampler's conditional
+output law on $\mathbb R^N$. Suppose
+\begin{equation}\label{eq:rpc-sampler-stability}
+ W_2(\lambda_X,\lambda_{X_{s_N}})\longrightarrow0
+       \quad\text{in probability}.
+\end{equation}
+For any $\varepsilon>0$, with probability tending to one in the disorder,
+every coupling of $\lambda_X$ and $\pi_X$ puts mass at most
+$\varepsilon$ on $\{d^2<c-\varepsilon\}$, where
+\[
+ c=Q\quad\text{for general outputs},\qquad
+ c=2-2\sqrt{1-Q}\quad\text{for spin-valued outputs}.
+\]
+Thus $W_2^2(\lambda_X,\pi_X)\ge c-o_{\mathbb P}(1)$ and
+$\|\lambda_X-\pi_X\|_{\rm TV}\to1$ in probability, with total
+variation defined as the supremum over events. For the pair of Gibbs
+laws $\pi_X,\pi_{X_{s_N}}$ the same separation holds with $c=2Q$,
+without any sampler hypothesis.
+
+In particular, for spin-valued samplers the assertions apply if, for
+almost every independent seed, the coordinates have product degree at
+most $d_N=o(N)$ in the bonds. For general outputs with this degree
+bound and coordinates in $L^2$ for almost every seed,
+$\liminf_N\mathbb E W_2^2(\lambda_X,\pi_X)\ge Q$.
+These degree conditions include polynomials of total degree at most
+$d_N$ with the indicated integrability.
+\end{corollary}
+
+\begin{proof}
+For Gaussian disorder, stability in \cite[Definition~3.1]{EAMS}
+implies \eqref{eq:rpc-sampler-stability} along a suitable sequence.
+Their noise amplitude $r$ corresponds to physical time
+$s=-\tfrac12\log(1-r^2)$. For each integer $j\ge2$ select decreasing
+$s_j^*\downarrow0$ such that the probability of a distance exceeding
+$1/j$ is at most $1/j$ for all large enough $N$.
+Choose these starting sizes strictly increasing and also large
+enough that $Ns_j^*\ge j$. Use $s_j^*$ on the successive size blocks.
+This gives the claimed diagonal sequence.
+
+Write $z=\sigma/\sqrt N$ for a normalized spin configuration and put
+\[
+ M_X=\pi_X(zz^{\mathsf T}),\qquad
+ D_X=I-(I-M_X)^m \quad(m=1,2,\ldots).
+\]
+The positive semidefinite matrix $M_X$ has trace one, and
+$0\le D_X\le I$, $D_X\le mM_X$ in the semidefinite order.
+We claim that if $\sigma\sim\pi_X$, then for each $\eta>0$,
+\begin{equation}\label{eq:rpc-filter}
+ \lim_{m\to\infty}\limsup_{N\to\infty}
+ \mathbb P\big\{\big|z^{\mathsf T}D_X z-Q\big|>\eta\big\}=0.
+\end{equation}
+Indeed, for fixed $m$ the quadratic form converges in distribution to
+$\langle v,[I-(I-M_\infty)^m]v\rangle$, with $v$ sampled from
+the limiting directing measure $G$ and $M_\infty=\int w\otimes w\,G(dw)$.
+To see this, expand in powers of $M_X$. For $j\ge1$,
+$z^{\mathsf T}M_X^j z$ is the average of the product of overlaps
+along a cycle starting at $\sigma$, passing through $j$ fresh replicas
+and returning to $\sigma$. Products use disjoint fresh lists with
+the same starting replica. The static array limit gives all moments,
+which suffice by boundedness. By the spectral theorem
+$I-(I-M_\infty)^m$ converges strongly to the projection onto
+$(\ker M_\infty)^\perp$. This space contains $G$-almost every $v$,
+as is seen by testing a countable orthonormal basis of the kernel.
+Thus the limiting quadratic form tends to $\|v\|^2=Q$.
+
+For the sampler, first clip every coordinate to $[-1,1]$. This
+preserves \eqref{eq:rpc-sampler-stability} and only decreases distance
+to any spin vector. Write $y$ for its normalized output, $\|y\|\le1$,
+and $L_X$ for the conditional mean of $yy^{\mathsf T}$.
+For the transition operator $P_s$ of the disorder, stationarity and
+reversibility give
+\[
+ \mathbb E\|P_s M_X\|_{\rm HS}^2
+  =\mathbb E\operatorname{tr}(M_X M_{X_{2s}})=C_N(2s).
+\]
+Here $P_s$ acts entrywise. For $s=s_N$,
+$\mathbb E\operatorname{tr}(L_X M_X)\to0$.
+Indeed, replacing $L_X$ by $L_{X_s}$ costs $o(1)$, since the quadratic
+form of $M_X$ is bounded by one and $2$-Lipschitz on the unit ball.
+After replacement condition on $X_s$. The bound is then
+$\mathbb E\|(P_s M)(X_s)\|_{\rm HS}\le\sqrt{C_N(2s)}\to0$
+by Theorem~\ref{thm:threshold}. Thus for each fixed $m$,
+$y^{\mathsf T}D_Xy\to0$ in probability.
+
+For any coupling, put $T=z^{\mathsf T}D_Xz$, $L=y^{\mathsf T}D_Xy$.
+By contraction and Cauchy--Schwarz,
+\[
+ \|y-z\|^2\ge(\sqrt T-\sqrt L)^2.
+\]
+For spin outputs both norms equal one. Splitting the scalar product
+using $D_X$ and $I-D_X$ gives
+\[
+ \|y-z\|^2\ge 2-2\sqrt{TL}-2\sqrt{(1-T)(1-L)} .
+\]
+The bad mass under \emph{any} conditional coupling is bounded by the
+sum of the conditional marginal probabilities of $|T-Q|>\eta$ and
+$L>\eta$ for sufficiently small $\eta$. The expectation of this sum
+vanishes in the order of limits in \eqref{eq:rpc-filter}. Markov's
+inequality proves the assertion, and the transport and total variation
+claims follow by optimal and maximal coupling, respectively.
+
+For two Gibbs laws write $X'=X_{s_N}$ and let $z,w$ be the normalized
+samples at $X,X'$. At fixed $m$, both $w^{\mathsf T}D_X w$ and
+$z^{\mathsf T}D_{X'} z$ have expectation at most $m C_N(s_N)$.
+Also
+\[
+ \mathbb E\|D_XD_{X'}\|_{\rm HS}^2
+ =\mathbb E\operatorname{tr}(D_X^2D_{X'}^2)
+ \le m^2 C_N(s_N).
+\]
+Hence in $z\cdot w$ we can replace $z,w$ by $(I-D_X)z,(I-D_{X'})w$
+with an error tending to zero in probability, uniformly over couplings.
+Indeed the two linear error terms are bounded by the square roots of
+the preceding cross quadratic forms, and the product term by the
+Hilbert--Schmidt norm. The new squared norms are bounded by
+$1-z^{\mathsf T}D_Xz$ and $1-w^{\mathsf T}D_{X'}w$. Apply
+\eqref{eq:rpc-filter} and the same marginal bad-mass argument to
+bound the scalar product above by $1-Q$ up to a vanishing error.
+
+Finally take the refresh evolution and a subsequence on which the
+expected squared transport errors are bounded. If none exists the
+expected-error conclusion is immediate. Before clipping, the sampler
+output $Y_N(X,U)$ with independent seed $U$ satisfies
+$\mathbb E\|Y_N\|_2^2/N\le 2+2\mathbb E W_2^2(\lambda_X,\pi_X)$.
+The product decomposition in Theorem~\ref{thm:threshold} gives, using
+the same seed in both runs,
+\[
+ \mathbb E W_2^2(\lambda_X,\lambda_{X_s})
+ \le N^{-1}\mathbb E\|Y_N(X,U)-Y_N(X_s,U)\|_2^2
+ \le 2d_Ns\,\mathbb E\|Y_N\|_2^2/N .
+\]
+Choose $s_N=[N(1+d_N)]^{-1/2}$ and apply the result just proved.
+For spin outputs no subsequence restriction is needed.
+\end{proof}
+\section{Fluctuations of the log partition function}
+\label{sec:fluctuations}
+
+In this section take conventional unordered SK, zero external field,
+fixed $\beta>1$, and independent bonds of a common centered variance-one
+law $X$. Write $L_N$ for the logarithm of the partition function with
+counting measure and $L_N^g$ for its standard Gaussian counterpart.
+For these growing fluctuations a gauge symmetry gives a distributional
+comparison even when the skewness of the bonds is nonzero.
+
+\begin{theorem}\label{thm:fluctuation}
+Suppose $\mathbb E|X|^{11/3}<\infty$. Then
+\[
+ \mathbb E L_N-\mathbb E L_N^g=o(N^{1/6}),\qquad
+ \operatorname{Var}(L_N)-\operatorname{Var}(L_N^g)=o(N^{1/3}).
+\]
+The centered log partition function divided by $N^{1/6}$ has the same
+limiting distribution and limiting second moment as for Gaussian bonds
+in \cite[Theorems~1.1--1.2]{Law}. Explicitly, if $Z_\beta$ has the standardized law $\nu_\beta$ of
+\cite[Theorem~1.1]{Law} and $a_2(\beta)>0$ is the second moment
+in \cite[Theorem~1.2]{Law}, then
+\[
+ N^{-1/6}(L_N-\mathbb E L_N)\Longrightarrow
+             \sqrt{a_2(\beta)}\,Z_\beta,\qquad
+ N^{-1/3}\operatorname{Var}(L_N)\longrightarrow a_2(\beta).
+\]
+With a finite fourth moment the
+mean difference and the difference of standard deviations are bounded.
+\end{theorem}
+
+\begin{proof}
+The argument compares expectations of $L_N$, of
+$\psi((L_N-c)/a)$ for bounded smooth $\psi$ with bounded derivatives
+through order six and $a\ge1$, and of $(L_N-c)^2$. Use the fixed
+center $c=\mathbb E L_N^g$. For each bond work in its effective
+coordinate $x=\beta X/\sqrt N$ in the exponent. Let $\gamma$ be the
+law of $\beta g/\sqrt N$ for a standard normal $g$, let $\lambda$
+be the law of $x$, and put $\Delta=\lambda-\gamma$.
+In all effective coordinates, every mixed derivative of $L_N$ of
+positive order up to six is bounded by a constant depending only on
+its order. These are joint cumulants of bounded spin products.
+The three test functions consequently have positive-order derivative
+bounds $C$, $C_\psi/a$, and $C(1+|L_N-c|)$ respectively.
+
+\paragraph{Cancellation and counting.}
+Process sites $i=1,\ldots,N$ in order. At step $i$, replace the
+Gaussian bonds $(i,j)$ for $j>i$ by the desired bonds. Condition on
+all bonds not incident to $i$. The earlier incident bonds already have
+law $\lambda$ and are to remain unchanged. Reversing every incident
+coordinate leaves $L_N$ unchanged by the substitution
+$\sigma_i\mapsto-\sigma_i$. Thus both the before and after row
+expectations can be compared to an all-Gaussian incident row.
+
+For a set $S$ of incident coordinates with law $\lambda$, write its
+product measure as a sum of the all-Gaussian measure, single
+$\Delta$ terms with all other coordinates Gaussian, and at most
+$\binom{|S|}{2}$ double $\Delta$ terms with the other coordinates
+each either Gaussian or of law $\lambda$. This is exact by telescoping
+once in the product, then once more in the already changed factors.
+In a single term the test averaged over the other Gaussian incident
+bonds is even in the one remaining coordinate. Its cubic Taylor term
+vanishes. This observation applies at both ends of the step, regardless
+of the laws on earlier rows.
+
+Put
+\[
+ B_N=\int \min(|x|^4,|x|^3)\,(\lambda+\gamma)(dx),\qquad
+ D_N=\int |x|^3\,(\lambda+\gamma)(dx),\qquad
+ K_N=N^2 B_N+N^3 D_N^2.
+\]
+For the linear and smooth tests the absolute single-term contribution
+is bounded by $C B_N$ and $C_\psi B_N/a$ respectively. Indeed
+$\Delta$ integrates polynomials of degree at most two to zero. Use
+the fourth derivative for $|x|\le1$ after the even cancellation, and
+the third derivative otherwise. For double terms subtract the Taylor
+polynomial of degree two in each tested coordinate in succession.
+The mixed derivative of order $(3,3)$ gives the bounds $C D_N^2$
+and $C_\psi D_N^2/a$. Summing both comparisons for each row gives
+\begin{align}
+ |\mathbb E L_N-\mathbb E L_N^g|&\le C K_N,\label{eq:row-mean}\\
+ |\mathbb E\psi((L_N-c)/a)-\mathbb E\psi((L_N^g-c)/a)|
+ &\le C_\psi K_N/a. \label{eq:row-law}
+\end{align}
+We have $D_N=O(N^{-3/2})$. For $r=11/3$ the function
+$\min(|x|^4,|x|^3)/|x|^r$ is bounded and tends to zero at zero.
+Dominated convergence gives $B_N=o(N^{-r/2})$. Thus
+$K_N=o(N^{1/6})$, and $K_N=O(1)$ under a fourth moment.
+
+\paragraph{The square test.}
+Let $M_N$ be the maximum of
+$(\mathbb E(L_N-c)^2)^{1/2}$ over the $N+1$ row endpoints.
+For any step set all incident entries to zero and denote the resulting
+log partition function by $L_0$. Restoring any subset of independently
+centered incident entries of the indicated laws increases $L_0$
+pointwise, because summing over spin $i$ inserts a hyperbolic cosine.
+The expected increase conditional on the nonincident entries is at
+most $\beta^2/2$, by the second derivative bound one and centering,
+adding one entry at a time. In particular
+$\mathbb E|L_0-c|\le M_N+\beta^2/2$. The expected absolute deviation
+when some incident entries have been restored is at most $M_N+\beta^2$.
+
+For clarity, fix all but one or two tested entries and write $L_*$ for
+the log partition function at zero in those entries. On the single
+entry $|x|\le1$, the fourth derivative bound for the square test is
+$C(1+|L_*-c|)$, because changing one coordinate by $x$ changes $L_N$
+by at most $|x|$. The cubic term cancels after averaging over the
+other Gaussian row entries. For $|x|>1$, bound the change of the square
+by $2|L_*-c||x|+x^2$ and bound the linear and quadratic Taylor terms
+at zero directly. This gives the single-term estimate
+$C(1+M_N) B_N$ after averaging.
+
+For a double term let $D_x f$ denote evaluation at $x$ minus its
+quadratic Taylor polynomial at zero in that coordinate. For the
+square test $f$ one has
+\[
+ |D_xD_y f|\le C(1+|L_*-c|)|x|^3 |y|^3 .
+\]
+If both arguments are at most one in modulus use the mixed derivative
+of order $(3,3)$ on this rectangle. If only $|x|>1$, use the integral
+third-order remainder in $y$ and the four evaluations defining
+$D_x$ on that derivative. The value at $x$ costs at most
+$C(1+|L_*-c|+|x|)$ and the Taylor terms at zero cost at most
+$C(1+|L_*-c|)(1+|x|^2)$. Interchange the variables for the other
+case. When both are large expand both operators directly, subtracting
+the constant $f(0,0)$ first. The change at $(x,y)$ is at most
+$2|L_*-c|(|x|+|y|)+(|x|+|y|)^2$. Terms on either axis use the
+derivative bounds above multiplied by at most the square of the other
+argument, and terms at the origin have degree at most two in each
+argument. This proves the bound without an extra moment.
+
+Summation up to any row endpoint now gives
+\[
+ |\mathbb E(L_N-c)^2-\operatorname{Var}(L_N^g)|
+ \le C K_N(1+M_N)
+\]
+there. Hence $M_N^2\le \operatorname{Var}(L_N^g)+C K_N(1+M_N)$.
+Since $\operatorname{Var}(L_N^g)\sim c_\beta N^{1/3}$ with
+$c_\beta>0$ by \cite[Theorem~1.2]{Law}, we get $M_N=O(N^{1/6})$.
+The last bound and \eqref{eq:row-mean} prove the variance comparison
+after recentering. With a fourth moment, divide the resulting
+$O(N^{1/6})$ variance difference by the sum of the standard deviations.
+Finally \eqref{eq:row-law} with $a=N^{1/6}$ and \eqref{eq:row-mean}
+transfer weak convergence. The independent Gaussian added in the
+completion of \cite{Law} has bounded variance, so it has no effect on
+either limiting assertion.
+\end{proof}
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+
+\begin{thebibliography}{99}
+\bibitem{AA} L.-P. Arguin and M. Aizenman.
+On the structure of quasi-stationary competing particle systems.
+\emph{Annals of Probability} 37 (2009), 1080--1113. arXiv:0709.2901v3.
+\bibitem{AL} P. M. Aronow and P. Lopatto.
+Overlap structure of mixed even $p$-spin models. arXiv:2609.17442v1.
+\bibitem{Asp} T. Aspelmeier.
+Bond chaos in the Sherrington--Kirkpatrick model. arXiv:0802.3204v1.
+\bibitem{AC} A. Auffinger and W.-K. Chen.
+Universality of chaos and ultrametricity in mixed $p$-spin models.
+arXiv:1410.8123v1.
+\bibitem{Cha} S. Chatterjee. Disorder chaos and multiple valleys in
+spin glasses. arXiv:0907.3381v4.
+\bibitem{Chen} Y.-T. Chen. Universality of Ghirlanda--Guerra identities
+and spin distributions in mixed $p$-spin models. arXiv:1612.09250v3.
+\bibitem{WChen} W.-K. Chen. Variational representations for the Parisi
+functional and the two-dimensional Guerra--Talagrand bound.
+\emph{Annals of Probability} 45 (2017), 3929--3966. arXiv:1501.06635v2.
+\bibitem{CLSX} Y. Cheng, S.-H. Liu, Q.-M. Shao and J.-Y. Xu.
+Critical-window fluctuations and disorder universality for the
+Sherrington--Kirkpatrick model. arXiv:2609.07446v1.
+\bibitem{EAMS} A. El Alaoui, A. Montanari and M. Sellke.
+Sampling from mean-field Gibbs measures via diffusion processes.
+arXiv:2310.08912v1.
+\bibitem{Lop} P. Lopatto.
+Full replica symmetry breaking in the Sherrington--Kirkpatrick model.
+arXiv:2607.11756v4.
+\bibitem{PE} OpenAI. The low-temperature Sherrington--Kirkpatrick
+fluctuation scale. GitHub repository \texttt{openai/math}, commit \texttt{d8a83e95f278}, family 217,
+24 September 2026. Lemma 5.8, file SHA-256 prefix \texttt{e0e2e5e34169e701}.
+\bibitem{Law} OpenAI. The low-temperature Sherrington--Kirkpatrick
+free-energy limiting law. GitHub repository \texttt{openai/math}, commit \texttt{d8a83e95f278}, family 217,
+24 September 2026. Theorems 1.1--1.2 and Corollary 1.5, file SHA-256
+prefix \texttt{4acb0e456988f38e}.
+\bibitem{Pei} Y. R. Pei. Disorder transfer for the critical SK overlap
+law. arXiv:2609.14273v1.
+\end{thebibliography}
+\end{document}
