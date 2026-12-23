@@ -32,13 +32,14 @@
 \subjclass[2020]{Primary 82B44; Secondary 60K35, 82D30, 60G57}
 \keywords{spin glasses, Sherrington--Kirkpatrick model, disorder chaos, universality, Ruelle probability cascades, Ghirlanda--Guerra identities, Parisi formula}
 
+\usepackage{xurl}
 \begin{document}
 
 \maketitle
 
 \begin{center}
 \vspace{-1.2\baselineskip}
-\footnotesize First version: December 17, 2026. This version: December 17, 2026.
+\footnotesize \href{https://doi.org/10.5281/zenodo.25322154}{December 17, 2026}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/BXOYS.ZPPXB}{mathpreprints.org/BXOYS.ZPPXB}
 \end{center}
 \vspace{0.5\baselineskip}
 
@@ -58,10 +59,15 @@ rescaled time $u$ has order $u^{-1/4}$. We identify its universal
 rescaled law and its exact quartic tail. We also obtain the positive
 moment spectrum of shared cluster probabilities, transport and
 sampling lower bounds, and a transfer of the low-temperature
-$N^{1/6}$ free-energy fluctuations under a finite $11/3$ moment.
-Elementary steps of the proofs are verified in Lean.\footnotemark
+$N^{1/6}$ free-energy fluctuations under a finite $11/3$ moment.\footnotemark[2]
 \end{abstract}
-\footnotetext{The main limit theorems rest on the cited limit theory of mixed even spin glasses and of Ruelle probability cascades, which is not formalized. Finite-size steps of the comparison argument are proved in Lean 4 from Lean's three standard axioms and, for Corollary 2.8, the Gaussian Parisi formula: Lemmas 2.4 and 2.5; for finite mixtures and fixed environments, Equation (1), the main inequality of Lemma 2.6, Proposition 2.7 with its limit assertion, the main estimate of Proposition 2.11 and, for one common law, its part (i), and Corollary 2.8; and four steps of the proof of Theorem 7.1. They are checked with lake comparator using nanoda 0.4.32. Lean source: \url{https://github.com/david44hello/paper_overlap-universality-disorder-chaos-ising-spin-glasses/tree/v1/lean}}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://github.com/david44hello/paper_overlap-universality-disorder-chaos-ising-spin-glasses/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-17, 21:43 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25322154}{doi:10.5281/zenodo.25322154} (latest \href{https://doi.org/10.5281/zenodo.25322153}{25322153}) $\cdot$ \href{https://github.com/david44hello/paper_overlap-universality-disorder-chaos-ising-spin-glasses/tree/v1}{GitHub v1} $\cdot$ \href{https://hexagonmath.org/2612.03680}{Hexagon 2612.03680}
+\item \textbf{2026-12-23, 03:08 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25550286}{doi:10.5281/zenodo.25550286} $\cdot$ \href{https://github.com/david44hello/paper_overlap-universality-disorder-chaos-ising-spin-glasses/tree/v2}{GitHub v2}
+\end{itemize}}
+\footnotetext[2]{Lean~4 source: \url{https://github.com/david44hello/paper_overlap-universality-disorder-chaos-ising-spin-glasses/tree/v1/lean} (checked with \texttt{lake comparator} using \texttt{nanoda}~0.4.32). 12 of 13 checked statements are proved unconditionally (Lemmas~2.4 and~2.5, four steps of the proof of Theorem~7.1, and, for finite mixtures and fixed environments, Equation~1, the main inequality of Lemma~2.6, Proposition~2.7, and the main estimate and part~i of Proposition~2.11, the latter for one common law), and 1 (Corollary~2.8 for finite mixtures and fixed environments) is proved from the Gaussian Parisi formula~\cite{AL}, passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). Theorems~2.13, 3.1, 4.1, 5.1, 6.1, and~7.1, Lemmas~2.3, 2.9, 2.10, 2.15, 3.2, and~5.2, Proposition~2.16, Corollary~6.2, and the results of~Section~2 for general mixtures are not formalized as stated.}
+\setcounter{footnote}{2}
 
 \section{Introduction}
 Choose two independent equilibrium configurations of $N$ Ising spins
@@ -1997,7 +2003,7 @@ completion of \cite{Law} has bounded variance, so it has no effect on
 either limiting assertion.
 \end{proof}
 \section*{Acknowledgments}
-This work was done overwhelmingly by AI models, under author's supervision and/or steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini.
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
 
 \begin{thebibliography}{99}
 \bibitem{AA} L.-P. Arguin and M. Aizenman.
