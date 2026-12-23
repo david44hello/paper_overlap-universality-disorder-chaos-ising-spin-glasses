@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-23 03:09:53 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `d715268341f5f9835522c8c8cf5069bc734eec0275a5e297ea1bb256104d17fc`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-23 03:09:47 UTC** (signed by DigiCert, serial `0x51EF1E659AF792CAA2E3470C067039A1`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-23 03:09 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #981266 at 2026-12-23 03:27:48 UTC** (block hash `00000000000000000001118e625798739d6bf92997c739150efb7bcf7092157f`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -21,8 +21,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `d715268341f5f9835522c8c8cf5069bc734eec0275a5e297ea1bb256104d17fc`) at **`2026-12-23 03:09:47 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `overlap_universality_disorder_chaos_ising_spin_glasses_v2_frozen.pdf.tsr` certifies `overlap_universality_disorder_chaos_ising_spin_glasses_v2_frozen.pdf` (SHA-256 `5653de41a181c84cebc2b50fc8bf93ba76cb8c554f398f269c9b1faedd1f6975`) at **`2026-12-23 03:09:47 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `d715268341f5f9835522c8c8cf5069bc734eec0275a5e297ea1bb256104d17fc`) — **Pending Bitcoin confirmation — submitted 2026-12-23 03:09 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `overlap_universality_disorder_chaos_ising_spin_glasses_v2_frozen.pdf.ots` certifies `overlap_universality_disorder_chaos_ising_spin_glasses_v2_frozen.pdf` (SHA-256 `5653de41a181c84cebc2b50fc8bf93ba76cb8c554f398f269c9b1faedd1f6975`) — **Pending Bitcoin confirmation — submitted 2026-12-23 03:09 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `d715268341f5f9835522c8c8cf5069bc734eec0275a5e297ea1bb256104d17fc`) — **Confirmed in Bitcoin block #981266 at `2026-12-23 03:27:48 UTC`** (block `00000000000000000001118e625798739d6bf92997c739150efb7bcf7092157f`).
+- **OpenTimestamps (`.ots`):** `overlap_universality_disorder_chaos_ising_spin_glasses_v2_frozen.pdf.ots` certifies `overlap_universality_disorder_chaos_ising_spin_glasses_v2_frozen.pdf` (SHA-256 `5653de41a181c84cebc2b50fc8bf93ba76cb8c554f398f269c9b1faedd1f6975`) — **Confirmed in Bitcoin block #981266 at `2026-12-23 03:27:48 UTC`** (block `00000000000000000001118e625798739d6bf92997c739150efb7bcf7092157f`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25550286
